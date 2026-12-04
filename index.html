@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta name="google-site-verification" content="W3uNX07n7d0Kj1IhE8-94p52gxqBn600TYeMt9WAGTU" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="engine-page-title">StarDream Engine</title>
+    <title id="engine-page-title">ستار دريم انجن (StarDream Engine) 2010</title>
     <!-- تحميل Tailwind CSS للتصميم والواجهة -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- تحميل خط Inter والخطوط العربية الملائمة -->
@@ -295,15 +294,61 @@
 
         /* لوحة الخصائص والبرمجة على اليسار */
         .inspector-panel {
-            width: 245px;
-            min-width: 210px;
-            max-width: 260px;
+            width: 255px;
+            min-width: 220px;
+            max-width: 270px;
             background-color: #d9e2ec;
             border-right: 1px solid #7f9db9;
             display: flex;
             flex-direction: column;
             overflow-y: auto;
             flex-shrink: 0;
+        }
+
+        /* لبنات سكراتش الأصلية (Scratch 3.0 Puzzle Blocks) */
+        .scratch-studio-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 6px;
+        }
+
+        .scratch-cat-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .scratch-puzzle-block {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            padding: 5px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #ffffff;
+            box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22), 0 1px 2px rgba(15, 23, 42, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .scratch-puzzle-block::before {
+            content: "";
+            position: absolute;
+            top: -3px;
+            right: 12px;
+            width: 12px;
+            height: 4px;
+            background: inherit;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .scratch-puzzle-block + .scratch-puzzle-block {
+            margin-top: 2px;
         }
 
         /* الخط الزمني الكلاسيكي Timeline */
@@ -779,8 +824,6 @@
                 </div>
                 <div class="ribbon-group-title">حفظ و Drive وتراجع</div>
             </div>
-                <div class="ribbon-group-title">حفظ وتراجع</div>
-            </div>
 
             <div class="ribbon-group">
                 <div class="ribbon-group-items">
@@ -860,7 +903,7 @@
             </div>
         </div>
 
-        <!-- لوحة الخصائص والبرمجة ستار سكربت و HTML على اليسار -->
+        <!-- لوحة الخصائص والبرمجة ستار سكربت ولغات البرمجة وسكراتش على اليسار -->
         <div class="inspector-panel">
             <div class="panel-header">
                 <span>الخصائص والبرمجة</span>
@@ -895,8 +938,9 @@
                     <div class="font-bold text-blue-900 border-b pb-1 flex items-center justify-between">
                         <span>خصائص الكائن</span>
                         <div class="flex items-center gap-2">
-                            <button onclick="duplicateSelectedObject()" class="text-blue-600 hover:underline text-[11px] cursor-pointer">مضاعفة</button>
-                            <button onclick="deleteSelectedObject()" class="text-red-600 hover:underline text-[11px] cursor-pointer">حذف</button>
+                            <button id="edit-sprite-btn" type="button" onclick="openSpriteEditor(true)" class="hidden text-purple-700 hover:underline text-[11px] cursor-pointer font-bold">تحرير الرسمة</button>
+                            <button type="button" onclick="duplicateSelectedObject()" class="text-blue-600 hover:underline text-[11px] cursor-pointer">مضاعفة</button>
+                            <button type="button" onclick="deleteSelectedObject()" class="text-red-600 hover:underline text-[11px] cursor-pointer">حذف</button>
                         </div>
                     </div>
                     <label class="flex flex-col gap-1">
@@ -940,44 +984,121 @@
                     </div>
                 </div>
 
-                <!-- محرر ستار سكربت ولبنات سكراتش -->
+                <!-- محرر ستار سكربت + جميع لغات البرمجة المعروفة + سكراتش الأصلي -->
                 <div class="bg-white p-2 rounded border border-slate-300 space-y-2">
-                    <div class="font-bold text-emerald-800 border-b pb-1 flex items-center justify-between">
-                        <span>برمجة ستار سكربت (StarScript)</span>
-                        <span class="text-[10px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">لبنات سكراتش</span>
+                    <div class="font-bold text-emerald-900 border-b pb-1 flex items-center justify-between">
+                        <span>البرمجة واللغات وسكراتش</span>
+                        <span id="prog-lang-count-badge" class="text-[10px] bg-indigo-100 text-indigo-900 px-1.5 py-0.5 rounded font-bold">40 لغة</span>
                     </div>
 
-                    <!-- لبنات برمجية مرئية بأسلوب سكراتش (StarBlocks) -->
-                    <div class="bg-slate-50 border border-slate-200 rounded p-1.5 space-y-1.5">
-                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-700">
-                            <span>لبنات سكراتش (StarBlocks)</span>
-                            <button type="button" onclick="clearStarScriptTarget()" class="text-rose-600 hover:underline cursor-pointer">تفريغ</button>
+                    <!-- اختيار لغة البرمجة من جميع اللغات المعروفة -->
+                    <div class="space-y-1">
+                        <label class="flex flex-col gap-1">
+                            <span class="text-[10px] font-bold text-slate-700">اختر لغة البرمجة:</span>
+                            <select id="programming-language-select" onchange="handleProgrammingLanguageChange(this.value)"
+                                    class="border rounded px-1.5 py-1 bg-slate-50 font-semibold text-[11px]">
+                                <option value="starscript" selected>StarScript (ستار سكربت - محرك الألعاب)</option>
+                                <option value="scratch">Scratch Blocks (لغة سكراتش المرئية)</option>
+                                <option value="javascript">JavaScript (JS)</option>
+                                <option value="typescript">TypeScript (TS)</option>
+                                <option value="python">Python</option>
+                                <option value="c">C</option>
+                                <option value="cpp">C++</option>
+                                <option value="csharp">C#</option>
+                                <option value="java">Java</option>
+                                <option value="kotlin">Kotlin</option>
+                                <option value="swift">Swift</option>
+                                <option value="go">Go (Golang)</option>
+                                <option value="rust">Rust</option>
+                                <option value="php">PHP</option>
+                                <option value="ruby">Ruby</option>
+                                <option value="lua">Lua</option>
+                                <option value="gdscript">GDScript (Godot)</option>
+                                <option value="dart">Dart (Flutter)</option>
+                                <option value="html">HTML5</option>
+                                <option value="css">CSS3</option>
+                                <option value="sql">SQL</option>
+                                <option value="bash">Bash / Shell</option>
+                                <option value="powershell">PowerShell</option>
+                                <option value="r">R</option>
+                                <option value="matlab">MATLAB</option>
+                                <option value="scala">Scala</option>
+                                <option value="perl">Perl</option>
+                                <option value="haskell">Haskell</option>
+                                <option value="elixir">Elixir</option>
+                                <option value="erlang">Erlang</option>
+                                <option value="fsharp">F#</option>
+                                <option value="clojure">Clojure</option>
+                                <option value="groovy">Groovy</option>
+                                <option value="objectivec">Objective-C</option>
+                                <option value="assembly">Assembly (x86 / ARM)</option>
+                                <option value="fortran">Fortran</option>
+                                <option value="cobol">COBOL</option>
+                                <option value="pascal">Pascal / Delphi</option>
+                                <option value="vbnet">Visual Basic (.NET)</option>
+                                <option value="solidity">Solidity</option>
+                            </select>
+                        </label>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="insertLanguageStarterTemplate()"
+                                    class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-1 rounded text-[10px] font-bold cursor-pointer">
+                                <i class="fas fa-code ml-1"></i>إدراج قالب اللغة
+                            </button>
+                            <button type="button" onclick="clearStarScriptTarget()"
+                                    class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-1 rounded text-[10px] font-bold cursor-pointer">
+                                تفريغ
+                            </button>
                         </div>
-                        <div class="flex flex-wrap gap-1" dir="rtl">
-                            <button type="button" onclick="addScratchBlock('moveRight')" class="bg-sky-600 hover:bg-sky-700 text-white px-2 py-1 rounded text-[10px] font-bold shadow-sm cursor-pointer">
-                                <i class="fas fa-arrow-right ml-1"></i>تحرك يمين (5)
-                            </button>
-                            <button type="button" onclick="addScratchBlock('moveLeft')" class="bg-sky-600 hover:bg-sky-700 text-white px-2 py-1 rounded text-[10px] font-bold shadow-sm cursor-pointer">
-                                <i class="fas fa-arrow-left ml-1"></i>تحرك يسار (5)
-                            </button>
-                            <button type="button" onclick="addScratchBlock('jump')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-[10px] font-bold shadow-sm cursor-pointer">
-                                <i class="fas fa-arrow-up ml-1"></i>اقفز للأعلى
-                            </button>
-                            <button type="button" onclick="addScratchBlock('addScore')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2 py-1 rounded text-[10px] font-bold shadow-sm cursor-pointer">
-                                <i class="fas fa-star ml-1"></i>أضف نقاط (+10)
-                            </button>
-                    <!-- لبنات برمجية مرئية بأسلوب سكراتش (StarBlocks - 50 لبنة) -->
-                    <div class="bg-slate-50 border border-slate-200 rounded p-1.5 space-y-1.5">
-                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-700">
-                            <span>لبنات سكراتش (50 لبنة StarBlocks)</span>
-                            <button type="button" onclick="clearStarScriptTarget()" class="text-rose-600 hover:underline cursor-pointer">تفريغ</button>
+                    </div>
+
+                    <!-- بيئة سكراتش الأصلية (فئات الألوان + لبنات متشابكة + سلسلة التنفيذ) -->
+                    <div class="scratch-studio-box space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-800">
+                            <span class="flex items-center gap-1">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#ffab19] inline-block border border-amber-700"></span>
+                                سكراتش الأصلي (Scratch Blocks)
+                            </span>
+                            <span class="text-[9px] text-slate-500 font-mono">3.0</span>
                         </div>
-                        <div id="scratch-palette-buttons" class="flex flex-wrap gap-1 max-h-40 overflow-y-auto p-0.5" dir="rtl"></div>
-                        <div id="scratch-blocks-stack" class="space-y-1 max-h-28 overflow-y-auto pt-0.5 border-t border-slate-200"></div>
+
+                        <!-- فئات لبنات سكراتش الأصلية -->
+                        <div id="scratch-category-tabs" class="flex flex-wrap gap-1" dir="rtl">
+                            <button type="button" data-cat="motion" onclick="setScratchCategory('motion')"
+                                    class="scratch-cat-btn px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#4c97ff] text-white cursor-pointer flex items-center gap-1">
+                                <span class="scratch-cat-dot bg-white"></span>الحركة
+                            </button>
+                            <button type="button" data-cat="looks" onclick="setScratchCategory('looks')"
+                                    class="scratch-cat-btn px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-800 cursor-pointer flex items-center gap-1">
+                                <span class="scratch-cat-dot bg-[#9966ff]"></span>المظاهر
+                            </button>
+                            <button type="button" data-cat="sound" onclick="setScratchCategory('sound')"
+                                    class="scratch-cat-btn px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-800 cursor-pointer flex items-center gap-1">
+                                <span class="scratch-cat-dot bg-[#cf63cf]"></span>الصوت
+                            </button>
+                            <button type="button" data-cat="events" onclick="setScratchCategory('events')"
+                                    class="scratch-cat-btn px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-800 cursor-pointer flex items-center gap-1">
+                                <span class="scratch-cat-dot bg-[#ffbf00]"></span>الأحداث
+                            </button>
+                            <button type="button" data-cat="control" onclick="setScratchCategory('control')"
+                                    class="scratch-cat-btn px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-800 cursor-pointer flex items-center gap-1">
+                                <span class="scratch-cat-dot bg-[#ffab19]"></span>التحكم
+                            </button>
+                            <button type="button" data-cat="variables" onclick="setScratchCategory('variables')"
+                                    class="scratch-cat-btn px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-800 cursor-pointer flex items-center gap-1">
+                                <span class="scratch-cat-dot bg-[#ff8c1a]"></span>المتغيرات
+                            </button>
+                        </div>
+
+                        <!-- لوحة لبنات الفئة المختارة -->
+                        <div id="scratch-palette-buttons" class="flex flex-col gap-1 max-h-36 overflow-y-auto p-1 bg-white rounded border border-slate-200" dir="rtl"></div>
+
+                        <!-- منطقة تركيب اللبنات المتشابكة -->
+                        <div class="text-[9px] font-bold text-slate-600 pt-0.5">مكدس اللبنات المركّب (يولّد الكود تلقائياً):</div>
+                        <div id="scratch-blocks-stack" class="space-y-0.5 max-h-32 overflow-y-auto p-1 bg-slate-100 rounded border border-slate-200"></div>
                     </div>
 
                     <textarea id="easyscript-editor" rows="5" dir="auto"
-                              placeholder="كود ستار سكربت (StarScript):&#10;عند_البداية:&#10;صوت عملة&#10;دائما:&#10;اذا نقاط >= 50 فوز"
+                              placeholder="كود ستار سكربت (StarScript) أو أي لغة مختارة:&#10;حرك يمين 5&#10;صوت عملة&#10;اذا نقاط >= 50 فوز"
                               oninput="saveEasyScriptForTarget(); renderScratchBlocksFromScript();"
                               class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 p-2 rounded border border-slate-700 outline-none"></textarea>
                 </div>
@@ -1942,81 +2063,167 @@
             renderScratchBlocksFromScript();
         }
 
-        // لبنات برمجية بأسلوب سكراتش (StarBlocks - 50 لبنة) تولّد أوامر ستار سكربت مباشرة
+        // قوالب اللغات البرمجية المعروفة (40 لغة) وقسم سكراتش الأصلي
+        const PROGRAMMING_LANGUAGE_TEMPLATES = {
+            starscript: 'حرك يمين 5\nصوت عملة\nاذا نقاط >= 50 فوز',
+            scratch: 'حرك يمين 5\nاقفز\nنقاط +10\nصوت عملة',
+            javascript: '// JavaScript في ستار دريم انجن\nfunction onUpdate(player, score) {\n  if (score >= 50) return "WIN";\n}',
+            typescript: '// TypeScript\ninterface PlayerState { x: number; y: number; score: number; }\nconst hero: PlayerState = { x: 100, y: 200, score: 0 };',
+            python: '# Python\ndef update_player(x, y, score):\n    if score >= 50:\n        print("Victory!")\n    return x + 5, y',
+            c: '/* C */\n#include <stdio.h>\nint main(void) {\n    int score = 50;\n    printf("Score: %d\\n", score);\n    return 0;\n}',
+            cpp: '// C++\n#include <iostream>\nint main() {\n    int speed = 5;\n    std::cout << "Speed: " << speed << "\\n";\n    return 0;\n}',
+            csharp: '// C#\nusing System;\nclass GameScript {\n    static void Main() { Console.WriteLine("StarDream C#"); }\n}',
+            java: '// Java\npublic class GameScript {\n    public static void main(String[] args) {\n        System.out.println("StarDream Java");\n    }\n}',
+            kotlin: '// Kotlin\nfun main() {\n    val score = 50\n    println("Score: $score")\n}',
+            swift: '// Swift\nlet playerName = "StarHero"\nvar score = 10\nscore += 10',
+            go: '// Go\npackage main\nimport "fmt"\nfunc main() { fmt.Println("StarDream Go") }',
+            rust: '// Rust\nfn main() {\n    let score = 50;\n    println!("Score: {}", score);\n}',
+            php: '<?php\n$score = 50;\necho "Score: " . $score;\n?>',
+            ruby: '# Ruby\nscore = 50\nputs "Score: #{score}"',
+            lua: '-- Lua\nlocal speed = 5\nprint("Speed:", speed)',
+            gdscript: '# GDScript\nextends Node2D\nvar speed := 240.0\nfunc _process(delta):\n\tposition.x += speed * delta',
+            dart: '// Dart\nvoid main() {\n  int score = 50;\n  print("Score: $score");\n}',
+            html: '<div style="padding:8px;background:#0f172a;color:#fff;border-radius:6px;">عنصر HTML</div>',
+            css: '.hud-box { border: 2px solid #38bdf8; border-radius: 8px; padding: 6px; }',
+            sql: '-- SQL\nSELECT player_name, MAX(score) AS best_score FROM scores GROUP BY player_name;',
+            bash: '#!/usr/bin/env bash\nSCORE=50\necho "StarDream Build Score: $SCORE"',
+            powershell: '# PowerShell\n$score = 50\nWrite-Output "Score: $score"',
+            r: '# R\nscore <- c(10, 20, 50)\nmean(score)',
+            matlab: '% MATLAB\nscore = [10, 20, 50];\navgScore = mean(score);',
+            scala: '// Scala\nobject StarGame extends App {\n  println("StarDream Scala")\n}',
+            perl: '# Perl\nmy $score = 50;\nprint "Score: $score\\n";',
+            haskell: '-- Haskell\nscore :: Int\nscore = 50\nmain = print score',
+            elixir: '# Elixir\nscore = 50\nIO.puts("Score: #{score}")',
+            erlang: '% Erlang\n-module(game).\n-export([start/0]).\nstart() -> ok.',
+            fsharp: '// F#\nlet score = 50\nprintfn "Score: %d" score',
+            clojure: ';; Clojure\n(def score 50)\n(println "Score:" score)',
+            groovy: '// Groovy\ndef score = 50\nprintln "Score: ${score}"',
+            objectivec: '// Objective-C\n#import <Foundation/Foundation.h>\nint main() { return 0; }',
+            assembly: '; Assembly (x86)\nmov eax, 50\nret',
+            fortran: '! Fortran\nprogram star_game\n  print *, "StarDream Fortran"\nend program star_game',
+            cobol: '       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STARDREAM.\n       DISPLAY "StarDream COBOL".\n       STOP RUN.',
+            pascal: 'program StarGame;\nbegin\n  WriteLn(\'StarDream Pascal\');\nend.',
+            vbnet: '\' Visual Basic .NET\nModule StarGame\n    Sub Main()\n        Console.WriteLine("StarDream VB")\n    End Sub\nEnd Module',
+            solidity: '// Solidity\npragma solidity ^0.8.0;\ncontract StarScore { uint256 public score = 50; }'
+        };
+
+        function handleProgrammingLanguageChange(langKey) {
+            const badge = document.getElementById('prog-lang-count-badge');
+            const totalLangs = Object.keys(PROGRAMMING_LANGUAGE_TEMPLATES).length;
+            if (badge) badge.textContent = `${totalLangs} لغة • ${langKey}`;
+            showToast('تم اختيار اللغة: ' + langKey);
+        }
+
+        function insertLanguageStarterTemplate() {
+            const sel = document.getElementById('programming-language-select');
+            const langKey = sel ? sel.value : 'starscript';
+            const tpl = PROGRAMMING_LANGUAGE_TEMPLATES[langKey] || PROGRAMMING_LANGUAGE_TEMPLATES.starscript;
+            insertScriptSnippet(tpl);
+            showToast('تم إدراج قالب لغة ' + langKey);
+        }
+
+        let currentScratchCategory = 'motion';
+
+        // لبنات سكراتش الأصلية (Scratch 3.0) مصنّفة حسب الفئات والألوان الأصلية
         const STAR_SCRATCH_BLOCKS = [
-            // 1-10: الحركة والاتجاهات
-            { id: 'moveRight5', cmd: 'حرك يمين 5', label: 'تحرك يمين (+5)', color: 'bg-sky-600 text-white' },
-            { id: 'moveLeft5', cmd: 'حرك يسار 5', label: 'تحرك يسار (-5)', color: 'bg-sky-600 text-white' },
-            { id: 'moveRight15', cmd: 'حرك يمين 15', label: 'اندفاع يمين (+15)', color: 'bg-sky-700 text-white' },
-            { id: 'moveLeft15', cmd: 'حرك يسار 15', label: 'اندفاع يسار (-15)', color: 'bg-sky-700 text-white' },
-            { id: 'moveUp8', cmd: 'حرك اعلى 8', label: 'تحرك للأعلى (+8)', color: 'bg-sky-600 text-white' },
-            { id: 'moveDown8', cmd: 'حرك اسفل 8', label: 'تحرك للأسفل (+8)', color: 'bg-sky-600 text-white' },
-            { id: 'goToStart', cmd: 'اذهب للبداية', label: 'العودة لنقطة البداية', color: 'bg-cyan-700 text-white' },
-            { id: 'goToCenter', cmd: 'اذهب للمركز', label: 'الانتقال لمنتصف المسرح', color: 'bg-cyan-700 text-white' },
-            { id: 'teleportRandom', cmd: 'انتقال عشوائي', label: 'انتقال لمكان عشوائي', color: 'bg-cyan-600 text-white' },
-            { id: 'bounceEdges', cmd: 'ارتد من الحواف', label: 'ارتداد من حواف المسرح', color: 'bg-indigo-600 text-white' },
+            // فئة الحركة (Motion - #4c97ff)
+            { id: 'moveRight5', cat: 'motion', cmd: 'حرك يمين 5', label: 'تحرك (5) خطوة يميناً', color: 'bg-[#4c97ff] text-white' },
+            { id: 'moveLeft5', cat: 'motion', cmd: 'حرك يسار 5', label: 'تحرك (5) خطوة يساراً', color: 'bg-[#4c97ff] text-white' },
+            { id: 'moveRight15', cat: 'motion', cmd: 'حرك يمين 15', label: 'اندفاع (15) خطوة يميناً', color: 'bg-[#4c97ff] text-white' },
+            { id: 'moveLeft15', cat: 'motion', cmd: 'حرك يسار 15', label: 'اندفاع (15) خطوة يساراً', color: 'bg-[#4c97ff] text-white' },
+            { id: 'moveUp8', cat: 'motion', cmd: 'حرك اعلى 8', label: 'تحرك للأعلى (8)', color: 'bg-[#4c97ff] text-white' },
+            { id: 'moveDown8', cat: 'motion', cmd: 'حرك اسفل 8', label: 'تحرك للأسفل (8)', color: 'bg-[#4c97ff] text-white' },
+            { id: 'goToStart', cat: 'motion', cmd: 'اذهب للبداية', label: 'اذهب إلى موضع البداية', color: 'bg-[#4c97ff] text-white' },
+            { id: 'goToCenter', cat: 'motion', cmd: 'اذهب للمركز', label: 'اذهب إلى الموضع (وسط المسرح)', color: 'bg-[#4c97ff] text-white' },
+            { id: 'teleportRandom', cat: 'motion', cmd: 'انتقال عشوائي', label: 'اذهب إلى موضع عشوائي', color: 'bg-[#4c97ff] text-white' },
+            { id: 'bounceEdges', cat: 'motion', cmd: 'ارتد من الحواف', label: 'ارتد إذا كنت عند الحافة', color: 'bg-[#4c97ff] text-white' },
+            { id: 'jumpNormal', cat: 'motion', cmd: 'اقفز', label: 'اقفز للأعلى', color: 'bg-[#4c97ff] text-white' },
+            { id: 'superJump', cat: 'motion', cmd: 'قفزة عالية', label: 'قفزة عالية جداً', color: 'bg-[#4c97ff] text-white' },
+            { id: 'doubleJump', cat: 'motion', cmd: 'قفزة مزدوجة', label: 'قفزة مزدوجة في الهواء', color: 'bg-[#4c97ff] text-white' },
+            { id: 'dashBoost', cat: 'motion', cmd: 'دفعة سرعة', label: 'دفعة سرعة أفقية', color: 'bg-[#4c97ff] text-white' },
+            { id: 'stopMove', cat: 'motion', cmd: 'توقف عن الحركة', label: 'توقف عن الحركة فوراً', color: 'bg-[#4c97ff] text-white' },
+            { id: 'gravityLow', cat: 'motion', cmd: 'جاذبية خفيفة', label: 'اجعل الجاذبية خفيفة', color: 'bg-[#4c97ff] text-white' },
+            { id: 'gravityNormal', cat: 'motion', cmd: 'جاذبية عادية', label: 'اجعل الجاذبية عادية', color: 'bg-[#4c97ff] text-white' },
+            { id: 'gravityHigh', cat: 'motion', cmd: 'جاذبية ثقيلة', label: 'اجعل الجاذبية ثقيلة', color: 'bg-[#4c97ff] text-white' },
 
-            // 11-18: القفز والفيزياء
-            { id: 'jumpNormal', cmd: 'اقفز', label: 'اقفز للأعلى', color: 'bg-blue-600 text-white' },
-            { id: 'superJump', cmd: 'قفزة عالية', label: 'قفزة عالية جداً', color: 'bg-blue-700 text-white' },
-            { id: 'doubleJump', cmd: 'قفزة مزدوجة', label: 'قفزة في الهواء', color: 'bg-blue-600 text-white' },
-            { id: 'dashBoost', cmd: 'دفعة سرعة', label: 'دفعة سرعة أفقية', color: 'bg-indigo-700 text-white' },
-            { id: 'stopMove', cmd: 'توقف عن الحركة', label: 'إيقاف السرعة فوراً', color: 'bg-slate-600 text-white' },
-            { id: 'gravityLow', cmd: 'جاذبية خفيفة', label: 'جاذبية خفيفة (قمر)', color: 'bg-sky-800 text-white' },
-            { id: 'gravityNormal', cmd: 'جاذبية عادية', label: 'جاذبية عادية', color: 'bg-sky-800 text-white' },
-            { id: 'gravityHigh', cmd: 'جاذبية ثقيلة', label: 'جاذبية ثقيلة', color: 'bg-sky-900 text-white' },
+            // فئة المظاهر (Looks - #9966ff)
+            { id: 'showObj', cat: 'looks', cmd: 'اظهر الكائن', label: 'أظهر', color: 'bg-[#9966ff] text-white' },
+            { id: 'hideObj', cat: 'looks', cmd: 'اخف الكائن', label: 'اختفِ', color: 'bg-[#9966ff] text-white' },
+            { id: 'growObj', cat: 'looks', cmd: 'كبر الحجم', label: 'غيّر الحجم بمقدار (+12)', color: 'bg-[#9966ff] text-white' },
+            { id: 'shrinkObj', cat: 'looks', cmd: 'صغر الحجم', label: 'غيّر الحجم بمقدار (-10)', color: 'bg-[#9966ff] text-white' },
+            { id: 'colorRed', cat: 'looks', cmd: 'لون احمر', label: 'اجعل اللون أحمر', color: 'bg-[#9966ff] text-white' },
+            { id: 'colorBlue', cat: 'looks', cmd: 'لون ازرق', label: 'اجعل اللون أزرق', color: 'bg-[#9966ff] text-white' },
+            { id: 'colorGold', cat: 'looks', cmd: 'لون ذهبي', label: 'اجعل اللون ذهبياً', color: 'bg-[#9966ff] text-white' },
+            { id: 'colorRandom', cat: 'looks', cmd: 'لون عشوائي', label: 'غيّر اللون إلى لون عشوائي', color: 'bg-[#9966ff] text-white' },
+            { id: 'toastMsg', cat: 'looks', cmd: 'رسالة نجمية!', label: 'قل (رسالة نجمية!)', color: 'bg-[#9966ff] text-white' },
 
-            // 19-26: النقاط والعدادات
-            { id: 'addScore10', cmd: 'نقاط +10', label: 'أضف نقاط (+10)', color: 'bg-amber-500 text-slate-950' },
-            { id: 'addScore25', cmd: 'نقاط +25', label: 'أضف نقاط (+25)', color: 'bg-amber-500 text-slate-950' },
-            { id: 'addScore50', cmd: 'نقاط +50', label: 'أضف نقاط (+50)', color: 'bg-amber-400 text-slate-950' },
-            { id: 'subScore10', cmd: 'نقاط -10', label: 'انقص نقاط (-10)', color: 'bg-orange-500 text-white' },
-            { id: 'resetScore', cmd: 'تصفير النقاط', label: 'تصفير النقاط (0)', color: 'bg-orange-600 text-white' },
-            { id: 'addCoins1', cmd: 'عملات +1', label: 'أضف عملة (+1)', color: 'bg-yellow-500 text-slate-950' },
-            { id: 'addLives1', cmd: 'ارواح +1', label: 'أضف حياة (+1)', color: 'bg-rose-500 text-white' },
-            { id: 'subLives1', cmd: 'ارواح -1', label: 'انقص حياة (-1)', color: 'bg-rose-700 text-white' },
+            // فئة الصوت (Sound - #cf63cf)
+            { id: 'playCoin', cat: 'sound', cmd: 'صوت عملة', label: 'شغّل الصوت (عملة)', color: 'bg-[#cf63cf] text-white' },
+            { id: 'playJump', cat: 'sound', cmd: 'صوت قفز', label: 'شغّل الصوت (قفز)', color: 'bg-[#cf63cf] text-white' },
+            { id: 'playLaser', cat: 'sound', cmd: 'صوت ليزر', label: 'شغّل الصوت (ليزر)', color: 'bg-[#cf63cf] text-white' },
+            { id: 'playExplosion', cat: 'sound', cmd: 'صوت انفجار', label: 'شغّل الصوت (انفجار)', color: 'bg-[#cf63cf] text-white' },
+            { id: 'playWin', cat: 'sound', cmd: 'صوت فوز', label: 'شغّل الصوت (فوز)', color: 'bg-[#cf63cf] text-white' },
+            { id: 'playNoteDo', cat: 'sound', cmd: 'نغمة دو', label: 'اعزف النغمة (دو)', color: 'bg-[#cf63cf] text-white' },
+            { id: 'playNoteSol', cat: 'sound', cmd: 'نغمة صول', label: 'اعزف النغمة (صول)', color: 'bg-[#cf63cf] text-white' },
+            { id: 'playNoteHighDo', cat: 'sound', cmd: 'نغمة دو+', label: 'اعزف النغمة (دو عالية)', color: 'bg-[#cf63cf] text-white' },
 
-            // 27-34: المؤثرات الصوتية والموسيقى
-            { id: 'playCoin', cmd: 'صوت عملة', label: 'شغّل صوت عملة', color: 'bg-purple-600 text-white' },
-            { id: 'playJump', cmd: 'صوت قفز', label: 'شغّل صوت قفز', color: 'bg-purple-600 text-white' },
-            { id: 'playLaser', cmd: 'صوت ليزر', label: 'شغّل صوت ليزر', color: 'bg-fuchsia-600 text-white' },
-            { id: 'playExplosion', cmd: 'صوت انفجار', label: 'شغّل صوت انفجار', color: 'bg-purple-800 text-white' },
-            { id: 'playWin', cmd: 'صوت فوز', label: 'شغّل صوت فوز', color: 'bg-violet-600 text-white' },
-            { id: 'playNoteDo', cmd: 'نغمة دو', label: 'اعزف نغمة دو', color: 'bg-indigo-500 text-white' },
-            { id: 'playNoteSol', cmd: 'نغمة صول', label: 'اعزف نغمة صول', color: 'bg-indigo-500 text-white' },
-            { id: 'playNoteHighDo', cmd: 'نغمة دو+', label: 'اعزف نغمة دو عالية', color: 'bg-indigo-600 text-white' },
+            // فئة الأحداث والهجوم (Events - #ffbf00)
+            { id: 'fireBullet', cat: 'events', cmd: 'اطلق قذيفة', label: 'أطلق قذيفة ليزر', color: 'bg-[#e6ac00] text-slate-950' },
 
-            // 35-42: المظهر والرسومات والكائنات
-            { id: 'showObj', cmd: 'اظهر الكائن', label: 'إظهار الكائن', color: 'bg-teal-600 text-white' },
-            { id: 'hideObj', cmd: 'اخف الكائن', label: 'إخفاء الكائن', color: 'bg-teal-700 text-white' },
-            { id: 'growObj', cmd: 'كبر الحجم', label: 'تكبير حجم الكائن', color: 'bg-emerald-600 text-white' },
-            { id: 'shrinkObj', cmd: 'صغر الحجم', label: 'تصغير حجم الكائن', color: 'bg-emerald-700 text-white' },
-            { id: 'colorRed', cmd: 'لون احمر', label: 'تغيير اللون إلى أحمر', color: 'bg-red-600 text-white' },
-            { id: 'colorBlue', cmd: 'لون ازرق', label: 'تغيير اللون إلى أزرق', color: 'bg-blue-600 text-white' },
-            { id: 'colorGold', cmd: 'لون ذهبي', label: 'تغيير اللون إلى ذهبي', color: 'bg-amber-400 text-slate-950' },
-            { id: 'colorRandom', cmd: 'لون عشوائي', label: 'لون عشوائي جذاب', color: 'bg-pink-600 text-white' },
+            // فئة التحكم والشروط (Control - #ffab19)
+            { id: 'winIf20', cat: 'control', cmd: 'اذا نقاط >= 20 فوز', label: 'إذا <النقاط ≥ 20> فـ (فوز)', color: 'bg-[#ffab19] text-slate-950' },
+            { id: 'winIf50', cat: 'control', cmd: 'اذا نقاط >= 50 فوز', label: 'إذا <النقاط ≥ 50> فـ (فوز)', color: 'bg-[#ffab19] text-slate-950' },
+            { id: 'winIf100', cat: 'control', cmd: 'اذا نقاط >= 100 فوز', label: 'إذا <النقاط ≥ 100> فـ (فوز)', color: 'bg-[#ffab19] text-slate-950' },
+            { id: 'loseIfZeroLives', cat: 'control', cmd: 'اذا ارواح <= 0 خسارة', label: 'إذا <الأرواح ≤ 0> فـ (خسارة)', color: 'bg-[#ffab19] text-slate-950' },
+            { id: 'triggerWin', cat: 'control', cmd: 'فوز', label: 'أوقف الكل وأعلن (فوز)', color: 'bg-[#ffab19] text-slate-950' },
+            { id: 'triggerLose', cat: 'control', cmd: 'خسارة', label: 'أوقف الكل وأعلن (خسارة)', color: 'bg-[#ffab19] text-slate-950' },
 
-            // 43-50: الشروط والهجوم والتحكم باللعبة
-            { id: 'fireBullet', cmd: 'اطلق قذيفة', label: 'إطلاق قذيفة ليزر', color: 'bg-amber-600 text-white' },
-            { id: 'winIf20', cmd: 'اذا نقاط >= 20 فوز', label: 'إذا نقاط ≥ 20 فوز', color: 'bg-emerald-600 text-white' },
-            { id: 'winIf50', cmd: 'اذا نقاط >= 50 فوز', label: 'إذا نقاط ≥ 50 فوز', color: 'bg-emerald-600 text-white' },
-            { id: 'winIf100', cmd: 'اذا نقاط >= 100 فوز', label: 'إذا نقاط ≥ 100 فوز', color: 'bg-emerald-700 text-white' },
-            { id: 'loseIfZeroLives', cmd: 'اذا ارواح <= 0 خسارة', label: 'إذا الأرواح ≤ 0 خسارة', color: 'bg-rose-700 text-white' },
-            { id: 'triggerWin', cmd: 'فوز', label: 'إعلان الفوز فوراً', color: 'bg-green-600 text-white' },
-            { id: 'triggerLose', cmd: 'خسارة', label: 'إعلان نهاية اللعبة', color: 'bg-red-700 text-white' },
-            { id: 'toastMsg', cmd: 'رسالة نجمية!', label: 'إظهار رسالة تنبيه', color: 'bg-slate-800 text-amber-300' }
+            // فئة المتغيرات (Variables - #ff8c1a)
+            { id: 'addScore10', cat: 'variables', cmd: 'نقاط +10', label: 'غيّر [النقاط] بمقدار (10)', color: 'bg-[#ff8c1a] text-white' },
+            { id: 'addScore25', cat: 'variables', cmd: 'نقاط +25', label: 'غيّر [النقاط] بمقدار (25)', color: 'bg-[#ff8c1a] text-white' },
+            { id: 'addScore50', cat: 'variables', cmd: 'نقاط +50', label: 'غيّر [النقاط] بمقدار (50)', color: 'bg-[#ff8c1a] text-white' },
+            { id: 'subScore10', cat: 'variables', cmd: 'نقاط -10', label: 'غيّر [النقاط] بمقدار (-10)', color: 'bg-[#ff8c1a] text-white' },
+            { id: 'resetScore', cat: 'variables', cmd: 'تصفير النقاط', label: 'اجعل [النقاط] مساوياً (0)', color: 'bg-[#ff8c1a] text-white' },
+            { id: 'addCoins1', cat: 'variables', cmd: 'عملات +1', label: 'غيّر [العملات] بمقدار (1)', color: 'bg-[#ff8c1a] text-white' },
+            { id: 'addLives1', cat: 'variables', cmd: 'ارواح +1', label: 'غيّر [الأرواح] بمقدار (1)', color: 'bg-[#ff8c1a] text-white' },
+            { id: 'subLives1', cat: 'variables', cmd: 'ارواح -1', label: 'غيّر [الأرواح] بمقدار (-1)', color: 'bg-[#ff8c1a] text-white' }
         ];
+
+        const SCRATCH_CAT_COLORS = {
+            motion: '#4c97ff',
+            looks: '#9966ff',
+            sound: '#cf63cf',
+            events: '#e6ac00',
+            control: '#ffab19',
+            variables: '#ff8c1a'
+        };
+
+        function setScratchCategory(catKey) {
+            currentScratchCategory = SCRATCH_CAT_COLORS[catKey] ? catKey : 'motion';
+            document.querySelectorAll('.scratch-cat-btn').forEach(btn => {
+                const isSelected = btn.dataset.cat === currentScratchCategory;
+                if (isSelected) {
+                    btn.className = 'scratch-cat-btn px-1.5 py-0.5 rounded text-[9px] font-bold text-white cursor-pointer flex items-center gap-1 shadow-sm';
+                    btn.style.backgroundColor = SCRATCH_CAT_COLORS[currentScratchCategory];
+                } else {
+                    btn.className = 'scratch-cat-btn px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-800 cursor-pointer flex items-center gap-1';
+                    btn.style.backgroundColor = '';
+                }
+            });
+            renderScratchPaletteButtons();
+        }
 
         function renderScratchPaletteButtons() {
             const paletteEl = document.getElementById('scratch-palette-buttons');
             if (!paletteEl) return;
             paletteEl.innerHTML = '';
-            STAR_SCRATCH_BLOCKS.forEach((blk, i) => {
+            const filtered = STAR_SCRATCH_BLOCKS.filter(b => b.cat === currentScratchCategory);
+            filtered.forEach((blk) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `${blk.color} px-1.5 py-0.5 rounded text-[9px] font-bold shadow-sm cursor-pointer hover:brightness-110`;
-                btn.title = `${i + 1}. ${blk.cmd}`;
-                btn.textContent = `${i + 1}. ${blk.label}`;
+                btn.className = `scratch-puzzle-block w-full text-right cursor-pointer hover:brightness-105 ${blk.color}`;
+                btn.title = blk.cmd;
+                btn.textContent = blk.label;
                 btn.onclick = () => addScratchBlock(blk.id);
                 paletteEl.appendChild(btn);
             });
@@ -2035,7 +2242,7 @@
             const chosen = STAR_SCRATCH_BLOCKS.find(b => b.id === resolvedId);
             if (!chosen) return;
             insertScriptSnippet(chosen.cmd);
-            showToast('تمت إضافة لبنة سكراتش: ' + chosen.label);
+            showToast('تم شبك لبنة سكراتش: ' + chosen.label);
         }
 
         function renderScratchBlocksFromScript() {
@@ -2047,24 +2254,25 @@
             stackEl.innerHTML = '';
 
             if (lines.length === 0) {
-                stackEl.innerHTML = '<div class="text-[10px] text-slate-400 text-center py-1">اختر من 50 لبنة سكراتش أعلاه لتركيب برنامجك</div>';
+                stackEl.innerHTML = '<div class="text-[10px] text-slate-400 text-center py-2">اختر فئة من الأعلى وانقر على اللبنة لشبكها في السلسلة</div>';
                 return;
             }
 
             lines.forEach((line, idx) => {
                 const matchedBlock = STAR_SCRATCH_BLOCKS.find(b => b.cmd === line);
-                let badgeClass = matchedBlock ? matchedBlock.color : 'bg-slate-700 text-white';
+                const badgeClass = matchedBlock ? matchedBlock.color : 'bg-slate-700 text-white';
+                const displayText = matchedBlock ? matchedBlock.label : line;
 
                 const blockRow = document.createElement('div');
-                blockRow.className = `flex items-center justify-between px-2 py-1 rounded text-[10px] font-bold shadow-sm ${badgeClass}`;
+                blockRow.className = `scratch-puzzle-block ${badgeClass}`;
 
                 const txt = document.createElement('span');
-                txt.textContent = `لبنة ${idx + 1}: ${line}`;
+                txt.textContent = `${idx + 1}. ${displayText}`;
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
-                delBtn.className = 'opacity-80 hover:opacity-100 px-1 cursor-pointer';
-                delBtn.title = 'حذف هذه اللبنة';
+                delBtn.className = 'opacity-85 hover:opacity-100 px-1 cursor-pointer';
+                delBtn.title = 'فصل وحذف اللبنة';
                 delBtn.innerHTML = '<i class="fas fa-times"></i>';
                 delBtn.onclick = () => {
                     const updated = lines.filter((_, i) => i !== idx);
@@ -2208,6 +2416,9 @@
             };
             sl.objects.push(newObj);
             selectedObjectId = newObj.id;
+            if (activeTool !== 'select') {
+                setActiveTool('select');
+            }
             syncInspectorForSelection();
             renderEditor();
             renderTimeline();
@@ -2482,41 +2693,64 @@
             const rect = canvas.getBoundingClientRect();
             const scaleX = canvas.width / (rect.width || 1);
             const scaleY = canvas.height / (rect.height || 1);
+            const clientX = typeof e.clientX === 'number' ? e.clientX : (e.touches?.[0]?.clientX || 0);
+            const clientY = typeof e.clientY === 'number' ? e.clientY : (e.touches?.[0]?.clientY || 0);
             return {
-                x: (e.clientX - rect.left) * scaleX,
-                y: (e.clientY - rect.top) * scaleY
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
             };
         }
 
+        function findObjectAtStagePoint(objects, x, y, pad = 6) {
+            if (!Array.isArray(objects)) return null;
+            for (let i = objects.length - 1; i >= 0; i--) {
+                const o = objects[i];
+                if (!o || o.hidden) continue;
+                const ox = Number(o.x) || 0;
+                const oy = Number(o.y) || 0;
+                const ow = Math.max(12, Number(o.w) || 24);
+                const oh = Math.max(12, Number(o.h) || 24);
+                if (x >= ox - pad && x <= ox + ow + pad && y >= oy - pad && y <= oy + oh + pad) {
+                    return o;
+                }
+            }
+            return null;
+        }
+
         function handleStagePointerDown(e) {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
             const pos = getCanvasCoords(e);
             const sl = getCurrentSlide();
+            sl.objects = Array.isArray(sl.objects) ? sl.objects : [];
             isPointerDown = true;
             dragStartPos = pos;
 
             if (activeTool === 'select') {
                 const curSel = getSelectedObject();
-                if (curSel && Math.abs(pos.x - (curSel.x + curSel.w)) <= 10 && Math.abs(pos.y - (curSel.y + curSel.h)) <= 10) {
+                if (curSel && Math.abs(pos.x - ((Number(curSel.x) || 0) + (Number(curSel.w) || 0))) <= 14 && Math.abs(pos.y - ((Number(curSel.y) || 0) + (Number(curSel.h) || 0))) <= 14) {
                     pushUndoState();
                     dragMode = 'resize-obj';
-                    dragObjStartPos = { x: curSel.x, y: curSel.y, w: curSel.w, h: curSel.h };
+                    dragObjStartPos = {
+                        x: Number(curSel.x) || 0,
+                        y: Number(curSel.y) || 0,
+                        w: Number(curSel.w) || 40,
+                        h: Number(curSel.h) || 40
+                    };
                     return;
                 }
 
-                let found = null;
-                for (let i = sl.objects.length - 1; i >= 0; i--) {
-                    const o = sl.objects[i];
-                    if (pos.x >= o.x && pos.x <= o.x + o.w && pos.y >= o.y && pos.y <= o.y + o.h) {
-                        found = o;
-                        break;
-                    }
-                }
+                const found = findObjectAtStagePoint(sl.objects, pos.x, pos.y, 6);
                 selectedObjectId = found ? found.id : null;
                 syncInspectorForSelection();
                 if (found) {
                     pushUndoState();
                     dragMode = 'move-obj';
-                    dragObjStartPos = { x: found.x, y: found.y, w: found.w, h: found.h };
+                    dragObjStartPos = {
+                        x: Number(found.x) || 0,
+                        y: Number(found.y) || 0,
+                        w: Number(found.w) || 40,
+                        h: Number(found.h) || 40
+                    };
                 } else {
                     dragMode = null;
                 }
@@ -2896,7 +3130,6 @@
             drawSpriteGridCanvas();
         }
 
-        // رسم شبكة البكسل ومعاينة الأشكال على <canvas> لضمان انتظام كل بكسل
         function drawSpriteGridCanvas() {
             const canvas = document.getElementById('sprite-grid-canvas');
             if (!canvas) return;
@@ -2915,7 +3148,6 @@
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, totalW, totalH);
 
-            // رسم خلفية شطرنج مطابقة تماماً لحجم البكسل الواحد وتلوين البكسلات المرسومة
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
                     const colHex = grid[r][c];
@@ -2928,7 +3160,6 @@
                 }
             }
 
-            // رسم خطوط الشبكة الخفيفة حول كل بكسل واحد
             ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
             ctx.lineWidth = 1;
             ctx.beginPath();
@@ -3885,7 +4116,6 @@
         }
 
         function startGamePreview() {
-            // إغلاق أي نوافذ منبثقة أخرى قد تكون مفتوحة فوق المشغل
             closeSpriteEditor();
             closeMusicModal();
             closeHtmlModal();
@@ -4017,10 +4247,8 @@
                     obj.onGround = true;
                 }
 
-                // تنفيذ أوامر EasyScript الدائمة
                 executeEasyScriptLines(obj.script || '', obj, 'always');
 
-                // فحص التصادم مع الكائنات التفاعلية (جمع العملات أو العقبات)
                 if (obj.behavior === 'arrows' || obj.behavior === 'platformer' || obj.type === 'player') {
                     runtimeObjects.forEach(other => {
                         if (other === obj || other.hidden) return;
@@ -4038,7 +4266,6 @@
                     });
                 }
 
-                // تحديث إطار حركة الشخصية
                 if (obj.type === 'sprite' && Array.isArray(obj.frames) && obj.frames.length > 1) {
                     obj._animTick = (obj._animTick || 0) + 1;
                     if (obj._animTick % 8 === 0) {
@@ -4047,7 +4274,6 @@
                 }
             });
 
-            // تحديث قذائف الليزر وتصادمها مع الأعداء
             for (let i = runtimeProjectiles.length - 1; i >= 0; i--) {
                 const proj = runtimeProjectiles[i];
                 proj.y += proj.vy;
@@ -4069,7 +4295,6 @@
                 if (hitEnemy) runtimeProjectiles.splice(i, 1);
             }
 
-            // رسم المشهد الفعلي للعبة
             ctx.clearRect(0, 0, cw, ch);
             ctx.fillStyle = sl.bgColor || '#ffffff';
             ctx.fillRect(0, 0, cw, ch);
@@ -4107,7 +4332,6 @@
                 ctx.restore();
             });
 
-            // رسم قذائف الليزر
             ctx.save();
             ctx.fillStyle = '#fde047';
             runtimeProjectiles.forEach(proj => {
@@ -4115,7 +4339,6 @@
             });
             ctx.restore();
 
-            // تحديث عداد النقاط والمتغيرات على الشاشة
             const scoreEl = document.getElementById('runtime-hud-score');
             if (scoreEl) scoreEl.textContent = 'النقاط: ' + runtimeScore;
 
@@ -4172,9 +4395,11 @@
 
             const canvas = document.getElementById('editor-canvas');
             if (canvas) {
+                canvas.style.touchAction = 'none';
                 canvas.addEventListener('pointerdown', handleStagePointerDown);
                 window.addEventListener('pointermove', handleStagePointerMove);
                 window.addEventListener('pointerup', handleStagePointerUp);
+                window.addEventListener('pointercancel', handleStagePointerUp);
             }
 
             const gameCanvasEl = document.getElementById('game-canvas');
@@ -4199,7 +4424,7 @@
             syncStageControls();
             renderEditor();
             renderTimeline();
-            renderScratchPaletteButtons();
+            setScratchCategory('motion');
             renderScratchBlocksFromScript();
         }
 
