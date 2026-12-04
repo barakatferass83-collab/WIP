@@ -618,6 +618,10 @@
                         <i class="fas fa-code text-indigo-600"></i>
                         <span>HTML</span>
                     </button>
+                    <button class="tool-btn" style="background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%); border-color: #16a34a;" onclick="openTilemapModal()" title="فتح محرر خرائط المربعات والتصادم">
+                        <i class="fas fa-th text-emerald-700"></i>
+                        <span class="font-bold text-emerald-950">محرر الخرائط</span>
+                    </button>
                     <button class="tool-btn" onclick="clearCurrentSlide()" title="مسح جميع محتويات الشريحة الحالية">
                         <i class="fas fa-broom text-amber-600"></i>
                         <span>تفريغ الشريحة</span>
@@ -736,8 +740,20 @@
                         <i class="fas fa-trophy text-yellow-600"></i>
                         <span>فوز</span>
                     </button>
+                    <button class="tool-btn" onclick="playSfx('ضرر')">
+                        <i class="fas fa-heart-broken text-rose-600"></i>
+                        <span>ضرر</span>
+                    </button>
+                    <button class="tool-btn" onclick="playSfx('درع')">
+                        <i class="fas fa-shield-alt text-cyan-600"></i>
+                        <span>درع/قوة</span>
+                    </button>
+                    <button class="tool-btn" onclick="playSfx('نقرة')">
+                        <i class="fas fa-mouse-pointer text-slate-700"></i>
+                        <span>نقرة</span>
+                    </button>
                 </div>
-                <div class="ribbon-group-title">مؤثرات صوتية فورية</div>
+                <div class="ribbon-group-title">مؤثرات صوتية متطورة</div>
             </div>
         </div>
 
@@ -1233,6 +1249,60 @@
         </div>
     </div>
 
+    <!-- نافذة محرر خرائط المربعات (Tilemap Editor) -->
+    <div id="tilemap-modal" class="modal-backdrop hidden">
+        <div class="modal-window w-[780px]">
+            <div class="panel-header !py-2 !px-3">
+                <span class="text-sm font-bold flex items-center gap-1.5">
+                    <i class="fas fa-th text-emerald-700"></i>
+                    <span>محرر خرائط المربعات المتطور (Tilemap Editor)</span>
+                </span>
+                <button type="button" onclick="closeTilemapModal()" class="text-slate-700 hover:text-red-600 cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-3 overflow-y-auto space-y-3 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded border">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" data-tbrush="1" onclick="setTileBrush(1)" class="tilemap-brush-btn px-2.5 py-1 rounded border font-bold cursor-pointer bg-emerald-600 text-white border-emerald-800">
+                            أرض/منصة (1)
+                        </button>
+                        <button type="button" data-tbrush="2" onclick="setTileBrush(2)" class="tilemap-brush-btn px-2.5 py-1 rounded border font-bold cursor-pointer bg-slate-100 text-slate-800">
+                            جدار صلب (2)
+                        </button>
+                        <button type="button" data-tbrush="3" onclick="setTileBrush(3)" class="tilemap-brush-btn px-2.5 py-1 rounded border font-bold cursor-pointer bg-slate-100 text-slate-800">
+                            نجمة/عملة (3)
+                        </button>
+                        <button type="button" data-tbrush="4" onclick="setTileBrush(4)" class="tilemap-brush-btn px-2.5 py-1 rounded border font-bold cursor-pointer bg-slate-100 text-slate-800">
+                            فخ/خطر (4)
+                        </button>
+                        <button type="button" data-tbrush="0" onclick="setTileBrush(0)" class="tilemap-brush-btn px-2.5 py-1 rounded border font-bold cursor-pointer bg-slate-100 text-slate-800">
+                            مسح (0)
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="fillBottomGroundRow()" class="px-2 py-1 rounded border bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold cursor-pointer">أرضية سفلية</button>
+                        <button type="button" onclick="clearTilemapGrid()" class="px-2 py-1 rounded border bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold cursor-pointer">تفريغ الخريطة</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center bg-slate-900 p-3 rounded border overflow-auto">
+                    <canvas id="tilemap-editor-canvas" width="640" height="400" class="border border-slate-600 rounded bg-slate-950 cursor-crosshair"></canvas>
+                </div>
+
+                <div class="bg-white p-2 rounded border space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-800">بيانات مصفوفة الخريطة (JSON):</span>
+                        <button type="button" onclick="importTilemapJson()" class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-bold cursor-pointer">استيراد المصفوفة</button>
+                    </div>
+                    <textarea id="tilemap-json-box" rows="2" dir="ltr" class="w-full font-mono text-[10px] bg-slate-50 p-1.5 rounded border outline-none"></textarea>
+                </div>
+            </div>
+            <div class="p-2.5 bg-slate-200 border-t flex justify-end gap-2">
+                <button type="button" onclick="closeTilemapModal()" class="px-3 py-1 rounded border bg-white text-xs cursor-pointer">إلغاء</button>
+                <button type="button" onclick="saveTilemapToSlide()" class="px-4 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">حفظ الخريطة في الشريحة</button>
+            </div>
+        </div>
+    </div>
+
     <!-- نافذة محرر HTML و CSS و JS الموسع -->
     <div id="html-code-modal" class="modal-backdrop hidden">
         <div class="modal-window w-[620px]">
@@ -1411,6 +1481,68 @@
             </div>
             <div class="p-2.5 bg-slate-200 border-t flex justify-end">
                 <button onclick="closeProjectsManager()" class="px-4 py-1 rounded bg-slate-700 text-white text-xs cursor-pointer">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة استوديو صنع الألعاب ثلاثية الأبعاد (3D Studio) -->
+    <div id="studio-3d-modal" class="modal-backdrop hidden">
+        <div class="modal-window w-[880px]">
+            <div class="panel-header !py-2 !px-3">
+                <span class="text-sm font-bold flex items-center gap-1.5">
+                    <i class="fas fa-cube text-sky-700"></i>
+                    <span>استوديو الألعاب ثلاثية الأبعاد (StarDream 3D)</span>
+                </span>
+                <div class="flex items-center gap-2">
+                    <span id="studio-3d-status" class="bg-sky-100 text-sky-950 px-2 py-0.5 rounded text-[11px] font-bold">النقاط: 0</span>
+                    <button type="button" onclick="reset3DSceneObjects()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs px-2.5 py-0.5 rounded font-bold cursor-pointer">
+                        <i class="fas fa-redo ml-1"></i>إعادة المشهد
+                    </button>
+                    <button type="button" onclick="close3DGameStudioModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-0.5 rounded font-bold cursor-pointer">
+                        <i class="fas fa-times ml-1"></i>إغلاق
+                    </button>
+                </div>
+            </div>
+            <div class="p-3 bg-slate-900 text-white space-y-2.5 overflow-y-auto text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 p-2 rounded border border-slate-700">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="add3DEntity('platform')" class="bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded font-bold cursor-pointer">
+                            + منصة 3D
+                        </button>
+                        <button type="button" onclick="add3DEntity('sphere')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded font-bold cursor-pointer">
+                            + كرة / عملة 3D
+                        </button>
+                        <button type="button" onclick="add3DEntity('obstacle')" class="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 rounded font-bold cursor-pointer">
+                            + مكعب عائق 3D
+                        </button>
+                        <button type="button" onclick="removeLast3DEntity()" class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 rounded font-bold cursor-pointer">
+                            حذف آخر عنصر
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="flex items-center gap-1">
+                            <span>اللون:</span>
+                            <input id="studio-3d-color" type="color" value="#38bdf8" class="w-7 h-6 cursor-pointer border-0 bg-transparent">
+                        </label>
+                        <label class="flex items-center gap-1">
+                            <span>الجاذبية:</span>
+                            <input id="studio-3d-gravity" type="range" min="0.01" max="0.06" step="0.005" value="0.025" class="w-20 accent-sky-400 cursor-pointer">
+                        </label>
+                    </div>
+                </div>
+
+                <div id="studio-3d-viewport" class="w-full h-[380px] rounded border border-slate-600 bg-slate-950 overflow-hidden relative cursor-grab active:cursor-grabbing"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+                    <div>أسهم / WASD للحركة • Space للقفز • اسحب بالماوس لتدوير الكاميرا 360°</div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onpointerdown="keys3D['ArrowUp']=true" onpointerup="keys3D['ArrowUp']=false" onpointerleave="keys3D['ArrowUp']=false" class="px-2.5 py-1 rounded bg-slate-700 active:bg-sky-600 text-white font-bold cursor-pointer">أمام</button>
+                        <button type="button" onpointerdown="keys3D['ArrowDown']=true" onpointerup="keys3D['ArrowDown']=false" onpointerleave="keys3D['ArrowDown']=false" class="px-2.5 py-1 rounded bg-slate-700 active:bg-sky-600 text-white font-bold cursor-pointer">خلف</button>
+                        <button type="button" onpointerdown="keys3D['ArrowLeft']=true" onpointerup="keys3D['ArrowLeft']=false" onpointerleave="keys3D['ArrowLeft']=false" class="px-2.5 py-1 rounded bg-slate-700 active:bg-sky-600 text-white font-bold cursor-pointer">يسار</button>
+                        <button type="button" onpointerdown="keys3D['ArrowRight']=true" onpointerup="keys3D['ArrowRight']=false" onpointerleave="keys3D['ArrowRight']=false" class="px-2.5 py-1 rounded bg-slate-700 active:bg-sky-600 text-white font-bold cursor-pointer">يمين</button>
+                        <button type="button" onpointerdown="trigger3DJump()" class="px-3 py-1 rounded bg-emerald-600 active:bg-emerald-500 text-white font-bold cursor-pointer">قفز</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1761,6 +1893,7 @@
                 bgColor: '#ffffff',
                 objects: [],
                 drawings: [],
+                tilemap: null,
                 htmlCode: '',
                 jsCode: '',
                 music: {
@@ -2466,6 +2599,7 @@
             const sl = getCurrentSlide();
             sl.objects = [];
             sl.drawings = [];
+            sl.tilemap = null;
             sl.htmlCode = '';
             sl.jsCode = '';
             selectedObjectId = null;
@@ -2532,24 +2666,204 @@
             ctx.fill();
         }
 
-        // رسم شبكة بكسل شخصية على Canvas
-        function drawSpriteFramesOnCanvas(ctx, frames, frameIndex, x, y, w, h) {
-            if (!Array.isArray(frames) || frames.length === 0) return;
-            const grid = frames[frameIndex % frames.length];
-            if (!Array.isArray(grid) || grid.length === 0) return;
+        // =========================================================================
+        // محرر خرائط المربعات (Tilemap Editor) والرسم والتصادم
+        // =========================================================================
+        const TILE_COLS = 20;
+        const TILE_ROWS = 12;
+        let workingTilemap = null;
+        let activeTileBrush = 1;
+        let isPaintingTilemap = false;
+
+        function createEmptyTileGrid() {
+            return Array.from({ length: TILE_ROWS }, () => Array.from({ length: TILE_COLS }, () => 0));
+        }
+
+        function ensureSlideTilemap(sl) {
+            if (!sl || !sl.tilemap || !Array.isArray(sl.tilemap.grid)) return null;
+            const tileSize = Number(sl.tilemap.tileSize) || 32;
+            return {
+                tileSize,
+                grid: sl.tilemap.grid.map(row => Array.isArray(row) ? row.slice() : Array(TILE_COLS).fill(0))
+            };
+        }
+
+        function drawTilemapOnCanvas(ctx, tilemapObj, stageW, stageH, collectedSet = null, drawGridLines = false) {
+            if (!tilemapObj || !Array.isArray(tilemapObj.grid)) return;
+            const grid = tilemapObj.grid;
             const rows = grid.length;
-            const cols = grid[0].length || rows;
-            const cellW = w / cols;
-            const cellH = h / rows;
+            const cols = grid[0]?.length || TILE_COLS;
+            const cw = stageW / cols;
+            const ch = stageH / rows;
+
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
-                    const colHex = grid[r][c];
-                    if (colHex) {
-                        ctx.fillStyle = colHex;
-                        ctx.fillRect(x + c * cellW, y + r * cellH, Math.ceil(cellW), Math.ceil(cellH));
+                    const val = Number(grid[r][c]) || 0;
+                    const x = c * cw;
+                    const y = r * ch;
+                    const isCollected = collectedSet && collectedSet.has(`${r},${c}`);
+
+                    if (val === 1) {
+                        ctx.fillStyle = '#16a34a';
+                        ctx.fillRect(x, y, cw, ch);
+                        ctx.fillStyle = '#14532d';
+                        ctx.fillRect(x, y + ch - 5, cw, 5);
+                    } else if (val === 2) {
+                        ctx.fillStyle = '#475569';
+                        ctx.fillRect(x, y, cw, ch);
+                        ctx.strokeStyle = '#1e293b';
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeRect(x + 1, y + 1, cw - 2, ch - 2);
+                    } else if (val === 3 && !isCollected) {
+                        ctx.fillStyle = '#eab308';
+                        drawStarShape(ctx, x + cw / 2, y + ch / 2, 5, Math.min(cw, ch) * 0.36, Math.min(cw, ch) * 0.16);
+                    } else if (val === 4) {
+                        ctx.fillStyle = '#ef4444';
+                        ctx.beginPath();
+                        ctx.moveTo(x + 2, y + ch);
+                        ctx.lineTo(x + cw / 2, y + 4);
+                        ctx.lineTo(x + cw - 2, y + ch);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    if (drawGridLines) {
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(x + 0.5, y + 0.5, cw, ch);
                     }
                 }
             }
+        }
+
+        function setTileBrush(val) {
+            activeTileBrush = Number(val) || 0;
+            document.querySelectorAll('.tilemap-brush-btn').forEach(btn => {
+                const isAct = Number(btn.dataset.tbrush) === activeTileBrush;
+                btn.className = 'tilemap-brush-btn px-2.5 py-1 rounded border font-bold cursor-pointer ' +
+                    (isAct ? 'bg-emerald-600 text-white border-emerald-800' : 'bg-slate-100 text-slate-800');
+            });
+        }
+
+        function syncTilemapJsonBox() {
+            const box = document.getElementById('tilemap-json-box');
+            if (box && workingTilemap) {
+                box.value = JSON.stringify(workingTilemap.grid);
+            }
+        }
+
+        function renderTilemapEditorCanvas() {
+            const canvas = document.getElementById('tilemap-editor-canvas');
+            if (!canvas || !workingTilemap) return;
+            const w = project.width || 640;
+            const h = project.height || 400;
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            const sl = getCurrentSlide();
+            ctx.fillStyle = sl.bgColor || '#0f172a';
+            ctx.fillRect(0, 0, w, h);
+            drawTilemapOnCanvas(ctx, workingTilemap, w, h, null, true);
+            syncTilemapJsonBox();
+        }
+
+        function paintTileAtPointer(ev) {
+            const canvas = document.getElementById('tilemap-editor-canvas');
+            if (!canvas || !workingTilemap) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / (rect.width || 1);
+            const scaleY = canvas.height / (rect.height || 1);
+            const x = (ev.clientX - rect.left) * scaleX;
+            const y = (ev.clientY - rect.top) * scaleY;
+            const c = Math.floor(x / (canvas.width / TILE_COLS));
+            const r = Math.floor(y / (canvas.height / TILE_ROWS));
+            if (r >= 0 && r < TILE_ROWS && c >= 0 && c < TILE_COLS) {
+                workingTilemap.grid[r][c] = activeTileBrush;
+                renderTilemapEditorCanvas();
+            }
+        }
+
+        function fillBottomGroundRow() {
+            if (!workingTilemap) return;
+            for (let c = 0; c < TILE_COLS; c++) {
+                workingTilemap.grid[TILE_ROWS - 1][c] = 1;
+            }
+            renderTilemapEditorCanvas();
+        }
+
+        function clearTilemapGrid() {
+            if (!workingTilemap) return;
+            workingTilemap.grid = createEmptyTileGrid();
+            renderTilemapEditorCanvas();
+        }
+
+        function importTilemapJson() {
+            const box = document.getElementById('tilemap-json-box');
+            if (!box || !workingTilemap) return;
+            try {
+                const parsed = JSON.parse(box.value);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    workingTilemap.grid = parsed.slice(0, TILE_ROWS).map(row => {
+                        const arr = Array.isArray(row) ? row.slice(0, TILE_COLS) : [];
+                        while (arr.length < TILE_COLS) arr.push(0);
+                        return arr.map(n => Number(n) || 0);
+                    });
+                    while (workingTilemap.grid.length < TILE_ROWS) {
+                        workingTilemap.grid.push(Array(TILE_COLS).fill(0));
+                    }
+                    renderTilemapEditorCanvas();
+                    showToast('تم استيراد مصفوفة الخريطة');
+                }
+            } catch (_) {
+                showToast('صيغة JSON غير صحيحة');
+            }
+        }
+
+        function openTilemapModal() {
+            const sl = getCurrentSlide();
+            const existing = ensureSlideTilemap(sl);
+            workingTilemap = existing || { tileSize: 32, grid: createEmptyTileGrid() };
+            setTileBrush(activeTileBrush);
+            renderTilemapEditorCanvas();
+
+            const canvas = document.getElementById('tilemap-editor-canvas');
+            if (canvas && !canvas._tilemapBound) {
+                canvas._tilemapBound = true;
+                canvas.addEventListener('pointerdown', (ev) => {
+                    isPaintingTilemap = true;
+                    paintTileAtPointer(ev);
+                });
+                canvas.addEventListener('pointermove', (ev) => {
+                    if (isPaintingTilemap) paintTileAtPointer(ev);
+                });
+                window.addEventListener('pointerup', () => {
+                    isPaintingTilemap = false;
+                });
+            }
+
+            const modal = document.getElementById('tilemap-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeTilemapModal() {
+            isPaintingTilemap = false;
+            const modal = document.getElementById('tilemap-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function saveTilemapToSlide() {
+            if (!workingTilemap) return;
+            pushUndoState();
+            const sl = getCurrentSlide();
+            sl.tilemap = {
+                tileSize: 32,
+                grid: workingTilemap.grid.map(r => r.slice())
+            };
+            closeTilemapModal();
+            renderEditor();
+            renderTimeline();
+            autoSaveToEngine();
+            showToast('تم حفظ خريطة المربعات في الشريحة');
         }
 
         // رسم المسرح بالكامل في وضع التحرير
@@ -2572,6 +2886,11 @@
             ctx.clearRect(0, 0, w, h);
             ctx.fillStyle = sl.bgColor || '#ffffff';
             ctx.fillRect(0, 0, w, h);
+
+            const slideTilemap = ensureSlideTilemap(sl);
+            if (slideTilemap) {
+                drawTilemapOnCanvas(ctx, slideTilemap, w, h, null, false);
+            }
 
             if (engineSettings && engineSettings.showGrid) {
                 ctx.save();
@@ -3330,6 +3649,14 @@
                 [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
                     setTimeout(() => playTone(f, 0.13, 'triangle', 0.1), i * 110);
                 });
+            } else if (sfxName === 'ضرر') {
+                playTone(220, 0.09, 'sawtooth', 0.09);
+                setTimeout(() => playTone(130, 0.14, 'square', 0.09), 75);
+            } else if (sfxName === 'درع') {
+                playTone(440, 0.08, 'triangle', 0.08);
+                setTimeout(() => playTone(660, 0.12, 'sine', 0.09), 65);
+            } else if (sfxName === 'نقرة') {
+                playTone(720, 0.04, 'triangle', 0.06);
             }
         }
 
@@ -3948,6 +4275,8 @@
         let runtimeObjects = [];
         let runtimeProjectiles = [];
         let runtimeSlideIdx = 0;
+        let runtimeTilemap = null;
+        let collectedTileCoords = new Set();
         let keysDown = {};
 
         function firePlayerProjectile() {
@@ -4155,7 +4484,9 @@
             if (idx < 0 || idx >= project.slides.length) idx = 0;
             runtimeSlideIdx = idx;
             runtimeProjectiles = [];
+            collectedTileCoords = new Set();
             const sl = project.slides[idx];
+            runtimeTilemap = ensureSlideTilemap(sl);
             runtimeObjects = JSON.parse(JSON.stringify(sl.objects || []));
             runtimeObjects.forEach(o => {
                 o.vx = o.speed || 3;
@@ -4216,6 +4547,45 @@
                             obj.onGround = true;
                         }
                     });
+
+                    if (runtimeTilemap && Array.isArray(runtimeTilemap.grid)) {
+                        const rows = runtimeTilemap.grid.length;
+                        const cols = runtimeTilemap.grid[0]?.length || TILE_COLS;
+                        const tW = cw / cols;
+                        const tH = ch / rows;
+                        const minC = Math.max(0, Math.floor(obj.x / tW));
+                        const maxC = Math.min(cols - 1, Math.floor((obj.x + obj.w - 0.01) / tW));
+                        const minR = Math.max(0, Math.floor(obj.y / tH));
+                        const maxR = Math.min(rows - 1, Math.floor((obj.y + obj.h - 0.01) / tH));
+
+                        for (let r = minR; r <= maxR; r++) {
+                            for (let c = minC; c <= maxC; c++) {
+                                const tVal = Number(runtimeTilemap.grid[r][c]) || 0;
+                                const tileBox = { x: c * tW, y: r * tH, w: tW, h: tH };
+                                if (!checkRectOverlap(obj, tileBox)) continue;
+                                if (tVal === 1 || tVal === 2) {
+                                    if (obj.vy >= 0 && prevBottom <= tileBox.y + 12 && obj.y + obj.h >= tileBox.y) {
+                                        obj.y = tileBox.y - obj.h;
+                                        obj.vy = 0;
+                                        obj.onGround = true;
+                                    } else if (tVal === 2) {
+                                        if (keysDown['ArrowRight'] || keysDown['d'] || keysDown['D']) obj.x = tileBox.x - obj.w;
+                                        if (keysDown['ArrowLeft'] || keysDown['a'] || keysDown['A']) obj.x = tileBox.x + tileBox.w;
+                                    }
+                                } else if (tVal === 3) {
+                                    const key = `${r},${c}`;
+                                    if (!collectedTileCoords.has(key)) {
+                                        collectedTileCoords.add(key);
+                                        runtimeScore += 10;
+                                        playSfx('عملة');
+                                    }
+                                } else if (tVal === 4) {
+                                    playSfx('ضرر');
+                                    showRuntimeBanner('انتهت اللعبة! لمست فخاً خطراً');
+                                }
+                            }
+                        }
+                    }
 
                     if ((keysDown['ArrowUp'] || keysDown['w'] || keysDown['W'] || keysDown[' ']) && obj.onGround) {
                         const jf = typeof engineSettings?.jumpForce === 'number' ? engineSettings.jumpForce : 11.5;
@@ -4298,6 +4668,10 @@
             ctx.clearRect(0, 0, cw, ch);
             ctx.fillStyle = sl.bgColor || '#ffffff';
             ctx.fillRect(0, 0, cw, ch);
+
+            if (runtimeTilemap) {
+                drawTilemapOnCanvas(ctx, runtimeTilemap, cw, ch, collectedTileCoords, false);
+            }
 
             runtimeObjects.forEach(obj => {
                 if (obj.hidden) return;
