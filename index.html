@@ -465,6 +465,38 @@
             outline: 2px solid #f59e0b;
         }
 
+        .makecode-piano-table {
+            border-collapse: separate;
+            border-spacing: 3px;
+            width: 100%;
+        }
+
+        .makecode-cell-btn {
+            width: 100%;
+            height: 28px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: transform 0.06s ease;
+        }
+
+        .makecode-cell-btn:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .makecode-cell-btn.active-note {
+            background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+            border-color: #9f1239;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+
+        .makecode-cell-btn.playing-col {
+            outline: 2px solid #f59e0b;
+            outline-offset: -1px;
+        }
+
         /* إشعار عائم */
         .toast-banner {
             position: fixed;
@@ -1220,31 +1252,50 @@
 
     <!-- نافذة ملحن الموسيقى 8-Bit -->
     <div id="music-modal" class="modal-backdrop hidden">
-        <div class="modal-window w-[540px]">
+        <div class="modal-window w-[680px]">
             <div class="panel-header !py-2 !px-3">
-                <span class="text-sm"><i class="fas fa-music ml-1 text-blue-700"></i>ملحن موسيقى 8-Bit للشريحة</span>
+                <span class="text-sm font-bold flex items-center gap-1.5">
+                    <i class="fas fa-music text-rose-600"></i>
+                    <span>محرر الموسيقى (MakeCode Arcade Piano Roll)</span>
+                </span>
                 <button onclick="closeMusicModal()" class="text-slate-700 hover:text-red-600 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
-            <div class="p-3 space-y-3 text-xs">
+            <div class="p-3 overflow-y-auto space-y-3 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded border">
-                    <label>نوع الموجة:
-                        <select id="music-wave-select" onchange="updateMusicSettings()" class="border rounded px-2 py-1">
-                            <option value="square">Square (كلاسيكي 8-Bit)</option>
-                            <option value="triangle">Triangle (ناعم)</option>
+                    <label class="flex items-center gap-1.5 font-bold">
+                        <span>الصوت / الموجة:</span>
+                        <select id="music-wave-select" onchange="updateMusicSettings()" class="border rounded px-2 py-1 bg-slate-50">
+                            <option value="square">Square (أركيد كلاسيكي)</option>
+                            <option value="triangle">Triangle (لحن ناعم)</option>
                             <option value="sawtooth">Sawtooth (إلكتروني)</option>
                             <option value="sine">Sine (هادئ)</option>
                         </select>
                     </label>
-                    <label>السرعة (ms):
-                        <input id="music-tempo-input" type="number" min="90" max="600" value="220"
-                               onchange="updateMusicSettings()" class="border rounded px-2 py-1 w-20">
+                    <label class="flex items-center gap-1.5 font-bold">
+                        <span>السرعة (BPM):</span>
+                        <input id="music-bpm-input" type="number" min="60" max="240" value="136"
+                               onchange="updateMusicSettings()" class="border rounded px-2 py-1 w-20 bg-slate-50 font-mono">
                     </label>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="playArcadeDemoMelody()" class="px-2.5 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold cursor-pointer">
+                            لحن أركيد جاهز
+                        </button>
+                        <button type="button" onclick="clearSlideMusic()" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">
+                            مسح الشبكة
+                        </button>
+                    </div>
                 </div>
-                <div id="music-steps-grid" class="music-grid bg-white p-2 rounded border"></div>
+
+                <!-- شبكة البيانو والخطوات بأسلوب MakeCode Arcade -->
+                <div class="bg-white p-2.5 rounded border overflow-x-auto">
+                    <div id="music-steps-grid" dir="ltr"></div>
+                </div>
             </div>
-            <div class="p-2.5 bg-slate-200 border-t flex justify-between">
-                <button onclick="toggleMusicSequencer()" class="px-3 py-1 rounded bg-emerald-600 text-white text-xs font-bold cursor-pointer">تشغيل / إيقاف</button>
-                <button onclick="closeMusicModal()" class="px-4 py-1 rounded bg-slate-700 text-white text-xs cursor-pointer">إغلاق</button>
+            <div class="p-2.5 bg-slate-200 border-t flex justify-between items-center">
+                <button onclick="toggleMusicSequencer()" id="btn-music-modal-toggle" class="px-3.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                    <i class="fas fa-play ml-1"></i>تشغيل / إيقاف اللحن
+                </button>
+                <button onclick="closeMusicModal()" class="px-4 py-1 rounded bg-slate-700 hover:bg-slate-800 text-white text-xs cursor-pointer">حفظ وإغلاق</button>
             </div>
         </div>
     </div>
@@ -3612,6 +3663,13 @@
         const SCALE_FREQS = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];
         const NOTE_LABELS = ['دو', 'ري', 'مي', 'فا', 'صول', 'لا', 'سي', 'دو+'];
 
+        function getMusicIntervalMs(musicObj) {
+            if (musicObj && typeof musicObj.bpm === 'number' && musicObj.bpm >= 60) {
+                return Math.max(80, Math.round((60 / musicObj.bpm) * 500));
+            }
+            return Math.max(90, Math.min(600, Number(musicObj?.tempo) || 220));
+        }
+
         function playTone(freq, duration = 0.14, wave = 'square', gainVal = 0.08) {
             try {
                 const volScale = typeof engineSettings?.volume === 'number' ? engineSettings.volume / 100 : 1;
@@ -3662,11 +3720,15 @@
 
         function openMusicModal() {
             const sl = getCurrentSlide();
-            sl.music = sl.music || { wave: 'square', tempo: 220, steps: [-1, -1, -1, -1, -1, -1, -1, -1] };
+            sl.music = sl.music || { wave: 'square', tempo: 220, bpm: 136, steps: [-1, -1, -1, -1, -1, -1, -1, -1] };
+            if (!Array.isArray(sl.music.steps) || sl.music.steps.length < 8) {
+                sl.music.steps = [-1, -1, -1, -1, -1, -1, -1, -1];
+            }
             const waveSel = document.getElementById('music-wave-select');
-            const tempoInp = document.getElementById('music-tempo-input');
+            const bpmInp = document.getElementById('music-bpm-input');
             if (waveSel) waveSel.value = sl.music.wave || 'square';
-            if (tempoInp) tempoInp.value = sl.music.tempo || 220;
+            const currentBpm = sl.music.bpm || Math.round(30000 / Math.max(100, sl.music.tempo || 220));
+            if (bpmInp) bpmInp.value = String(Math.max(60, Math.min(240, currentBpm)));
             renderMusicStepsGrid();
             const modal = document.getElementById('music-modal');
             if (modal) modal.classList.remove('hidden');
@@ -3679,11 +3741,14 @@
 
         function updateMusicSettings() {
             const sl = getCurrentSlide();
-            sl.music = sl.music || { wave: 'square', tempo: 220, steps: [-1, -1, -1, -1, -1, -1, -1, -1] };
+            sl.music = sl.music || { wave: 'square', tempo: 220, bpm: 136, steps: [-1, -1, -1, -1, -1, -1, -1, -1] };
             const waveSel = document.getElementById('music-wave-select');
-            const tempoInp = document.getElementById('music-tempo-input');
+            const bpmInp = document.getElementById('music-bpm-input');
             if (waveSel) sl.music.wave = waveSel.value;
-            if (tempoInp) sl.music.tempo = Math.max(90, Math.min(600, Number(tempoInp.value) || 220));
+            const bpmVal = Math.max(60, Math.min(240, Number(bpmInp?.value) || 136));
+            if (bpmInp) bpmInp.value = String(bpmVal);
+            sl.music.bpm = bpmVal;
+            sl.music.tempo = getMusicIntervalMs(sl.music);
             if (musicTimer) {
                 stopMusicSequencer();
                 startMusicSequencer();
@@ -3691,47 +3756,100 @@
             autoSaveToEngine();
         }
 
+        function playArcadeDemoMelody() {
+            const sl = getCurrentSlide();
+            sl.music = sl.music || { wave: 'square', tempo: 210, bpm: 142, steps: [-1, -1, -1, -1, -1, -1, -1, -1] };
+            sl.music.steps = [0, 2, 4, 7, 4, 2, 5, 7];
+            renderMusicStepsGrid();
+            autoSaveToEngine();
+            playSfx('فوز');
+            showToast('تم تعبئة لحن أركيد جاهز');
+        }
+
         function renderMusicStepsGrid() {
             const grid = document.getElementById('music-steps-grid');
             if (!grid) return;
             const sl = getCurrentSlide();
             const steps = sl.music?.steps || [-1, -1, -1, -1, -1, -1, -1, -1];
+            const wave = sl.music?.wave || 'square';
+
+            const table = document.createElement('table');
+            table.className = 'makecode-piano-table';
+
+            // صف أرقام الخطوات (1 إلى 8)
+            const headRow = document.createElement('tr');
+            const cornerTh = document.createElement('th');
+            cornerTh.className = 'text-[10px] text-slate-500 font-mono px-1.5 py-1 text-right';
+            cornerTh.textContent = 'Note / Step';
+            headRow.appendChild(cornerTh);
+
+            for (let s = 0; s < steps.length; s++) {
+                const th = document.createElement('th');
+                th.className = 'text-[10px] text-slate-600 font-mono py-1 text-center';
+                th.textContent = String(s + 1);
+                headRow.appendChild(th);
+            }
+            table.appendChild(headRow);
+
+            // صفوف النغمات من الأعلى (دو+) إلى الأسفل (دو) مثل شبكة البيانو في MakeCode Arcade
+            for (let rowIdx = SCALE_FREQS.length - 1; rowIdx >= 0; rowIdx--) {
+                const tr = document.createElement('tr');
+                const noteTd = document.createElement('td');
+                noteTd.className = 'text-[10px] font-bold text-slate-800 px-1.5 py-0.5 whitespace-nowrap cursor-pointer hover:text-rose-600';
+                noteTd.textContent = `${NOTE_LABELS[rowIdx]} (${Math.round(SCALE_FREQS[rowIdx])}Hz)`;
+                noteTd.onclick = () => playTone(SCALE_FREQS[rowIdx], 0.14, wave, 0.08);
+                tr.appendChild(noteTd);
+
+                for (let stepIdx = 0; stepIdx < steps.length; stepIdx++) {
+                    const td = document.createElement('td');
+                    const isActive = Number(steps[stepIdx]) === rowIdx;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.step = String(stepIdx);
+                    btn.dataset.note = String(rowIdx);
+                    btn.className = 'makecode-cell-btn music-step-btn' + (isActive ? ' active active-note' : '');
+                    btn.title = `${NOTE_LABELS[rowIdx]} - خطوة ${stepIdx + 1}`;
+                    btn.onclick = () => {
+                        if (Number(steps[stepIdx]) === rowIdx) {
+                            steps[stepIdx] = -1;
+                        } else {
+                            steps[stepIdx] = rowIdx;
+                            playTone(SCALE_FREQS[rowIdx], 0.14, wave, 0.08);
+                        }
+                        renderMusicStepsGrid();
+                        autoSaveToEngine();
+                    };
+                    td.appendChild(btn);
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+
             grid.innerHTML = '';
-            steps.forEach((noteIdx, stepIdx) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.dataset.step = String(stepIdx);
-                btn.className = 'music-step-btn' + (noteIdx >= 0 ? ' active' : '');
-                btn.textContent = noteIdx >= 0 ? NOTE_LABELS[noteIdx] : '—';
-                btn.onclick = () => {
-                    const nextNote = noteIdx >= SCALE_FREQS.length - 1 ? -1 : noteIdx + 1;
-                    steps[stepIdx] = nextNote;
-                    if (nextNote >= 0) playTone(SCALE_FREQS[nextNote], 0.12, sl.music.wave || 'square', 0.08);
-                    renderMusicStepsGrid();
-                    autoSaveToEngine();
-                };
-                grid.appendChild(btn);
-            });
+            grid.appendChild(table);
         }
 
         function startMusicSequencer() {
             const sl = getCurrentSlide();
-            const music = sl.music || { wave: 'square', tempo: 220, steps: [-1, -1, -1, -1, -1, -1, -1, -1] };
+            const music = sl.music || { wave: 'square', tempo: 220, bpm: 136, steps: [-1, -1, -1, -1, -1, -1, -1, -1] };
             stopMusicSequencer();
             musicStepIndex = 0;
+            const intervalMs = getMusicIntervalMs(music);
             musicTimer = setInterval(() => {
                 const steps = music.steps || [];
                 if (steps.length === 0) return;
                 const step = musicStepIndex % steps.length;
                 document.querySelectorAll('.music-step-btn').forEach(b => {
-                    b.classList.toggle('playing', Number(b.dataset.step) === step);
+                    const isSameCol = Number(b.dataset.step) === step;
+                    b.classList.toggle('playing', isSameCol);
+                    b.classList.toggle('playing-col', isSameCol);
                 });
                 const noteVal = steps[step];
                 if (typeof noteVal === 'number' && noteVal >= 0 && SCALE_FREQS[noteVal]) {
-                    playTone(SCALE_FREQS[noteVal], 0.13, music.wave || 'square', 0.07);
+                    playTone(SCALE_FREQS[noteVal], Math.min(0.28, (intervalMs / 1000) * 0.85), music.wave || 'square', 0.07);
                 }
                 musicStepIndex++;
-            }, music.tempo || 220);
+            }, intervalMs);
 
             const btn = document.getElementById('btn-music-play');
             if (btn) btn.classList.add('active');
@@ -3742,7 +3860,10 @@
                 clearInterval(musicTimer);
                 musicTimer = null;
             }
-            document.querySelectorAll('.music-step-btn').forEach(b => b.classList.remove('playing'));
+            document.querySelectorAll('.music-step-btn').forEach(b => {
+                b.classList.remove('playing');
+                b.classList.remove('playing-col');
+            });
             const btn = document.getElementById('btn-music-play');
             if (btn) btn.classList.remove('active');
         }
@@ -3760,10 +3881,10 @@
         function clearSlideMusic() {
             stopMusicSequencer();
             const sl = getCurrentSlide();
-            sl.music = { wave: 'square', tempo: 220, steps: [-1, -1, -1, -1, -1, -1, -1, -1] };
+            sl.music = { wave: 'square', tempo: 220, bpm: 136, steps: [-1, -1, -1, -1, -1, -1, -1, -1] };
             renderMusicStepsGrid();
             autoSaveToEngine();
-            showToast('تم مسح لحن الشريحة');
+            showToast('تم مسح شبكة الموسيقى');
         }
 
         // =========================================================================
