@@ -1088,68 +1088,171 @@
 
     <!-- نافذة إعدادات المحرك ومشاريع المحرك -->
     <div id="settings-modal" class="modal-backdrop hidden">
-        <div class="modal-window w-[420px]">
+        <div class="modal-window w-[540px]">
             <div class="title-bar">
-                <span class="font-bold"><i class="fas fa-cog ml-1"></i>إعدادات المحرك</span>
-                <button type="button" onclick="closeSettingsModal()" class="bg-rose-700 text-white px-2 py-0.5 rounded text-xs cursor-pointer">إغلاق</button>
+                <span class="font-bold"><i class="fas fa-cog ml-1"></i>إعدادات المحرك المتقدمة (Engine Settings)</span>
+                <button type="button" onclick="closeSettingsModal()" class="bg-rose-700 hover:bg-rose-600 text-white px-2 py-0.5 rounded text-xs cursor-pointer">إغلاق</button>
             </div>
-            <div class="p-3 space-y-2 text-xs">
-                <p class="font-bold text-slate-800">محرك StarDream Engine 2010 — إصدار ثنائي الأبعاد المتكامل.</p>
-                <p class="text-slate-600">يدعم الرسم الحر على المسرح، رسم الشخصيات، محرر الخرائط، والبرمجة بلغة JavaScript ولبنات سكراتش.</p>
-            </div>
-        </div>
-    </div>
+            <div class="p-3 space-y-3 text-xs bg-white max-h-[82vh] overflow-y-auto">
+                <!-- 1. اللغة والواجهة -->
+                <div class="border border-slate-300 rounded p-2.5 bg-slate-50 space-y-2">
+                    <div class="font-bold text-slate-900 border-b border-slate-200 pb-1 flex items-center gap-1.5">
+                        <i class="fas fa-language text-indigo-700"></i>
+                        <span>لغة واجهة المحرك والاتجاه</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label class="flex flex-col gap-1 font-bold text-slate-700">
+                            <span>لغة الواجهة:</span>
+                            <select id="setting-ui-lang" onchange="applyEngineSettings()" class="border border-slate-300 rounded px-2 py-1 bg-white text-slate-900">
+                                <option value="ar">العربية (RTL)</option>
+                                <option value="en">English (LTR)</option>
+                                <option value="fr">Français (LTR)</option>
+                                <option value="es">Español (LTR)</option>
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1 font-bold text-slate-700">
+                            <span>مظهر شريط العنوان:</span>
+                            <select id="setting-theme-style" onchange="applyEngineSettings()" class="border border-slate-300 rounded px-2 py-1 bg-white text-slate-900">
+                                <option value="aero2010">أزرق كلاسيكي Aero 2010</option>
+                                <option value="dark">داكن احترافي Dark Studio</option>
+                                <option value="emerald">أخضر زمردي Emerald</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
 
-    <!-- نافذة تشغيل اللعبة المستقلة التي يصنعها المحرك -->
-    <div id="game-runner-modal" class="modal-backdrop hidden">
-        <div class="modal-window w-[690px] !bg-slate-900 !text-white !border-sky-500">
-            <div class="title-bar">
-                <div class="flex items-center gap-2 font-bold">
-                    <i class="fas fa-gamepad text-amber-300"></i>
-                    <span id="game-runner-title">نافذة تشغيل اللعبة - StarDream Runtime</span>
+                <!-- 2. إعدادات المسرح والشبكة -->
+                <div class="border border-slate-300 rounded p-2.5 bg-slate-50 space-y-2">
+                    <div class="font-bold text-slate-900 border-b border-slate-200 pb-1 flex items-center gap-1.5">
+                        <i class="fas fa-border-all text-sky-700"></i>
+                        <span>إعدادات المسرح والشبكة (Stage & Grid)</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label class="flex items-center justify-between bg-white border border-slate-200 rounded px-2 py-1.5 font-bold cursor-pointer">
+                            <span>إظهار شبكة المساعدة على المسرح</span>
+                            <input id="setting-show-stage-grid" type="checkbox" onchange="applyEngineSettings()" class="accent-blue-600 w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between bg-white border border-slate-200 rounded px-2 py-1.5 font-bold cursor-pointer">
+                            <span>محاذاة تلقائية للشبكة (Snap)</span>
+                            <input id="setting-snap-grid" type="checkbox" onchange="applyEngineSettings()" class="accent-blue-600 w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between bg-white border border-slate-200 rounded px-2 py-1.5 font-bold">
+                            <span>حجم خطوة الشبكة (px):</span>
+                            <input id="setting-grid-step" type="number" min="4" max="64" value="16" onchange="applyEngineSettings()" class="w-16 border border-slate-300 rounded px-1 py-0.5 text-center">
+                        </label>
+                        <label class="flex items-center justify-between bg-white border border-slate-200 rounded px-2 py-1.5 font-bold cursor-pointer">
+                            <span>إظهار مؤشر الإحداثيات (X, Y)</span>
+                            <input id="setting-show-coords" type="checkbox" checked onchange="applyEngineSettings()" class="accent-blue-600 w-4 h-4">
+                        </label>
+                    </div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <span id="game-runner-score" class="bg-slate-950 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded text-xs font-bold">النقاط: 0</span>
-                    <button type="button" onclick="restartGameRunner()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-0.5 rounded text-xs font-bold cursor-pointer">
-                        <i class="fas fa-redo ml-1"></i>إعادة
+
+                <!-- 3. إعدادات الفيزياء والصوت -->
+                <div class="border border-slate-300 rounded p-2.5 bg-slate-50 space-y-2">
+                    <div class="font-bold text-slate-900 border-b border-slate-200 pb-1 flex items-center gap-1.5">
+                        <i class="fas fa-sliders-h text-emerald-700"></i>
+                        <span>إعدادات الفيزياء والصوت</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label class="flex items-center justify-between bg-white border border-slate-200 rounded px-2 py-1.5 font-bold">
+                            <span>الجاذبية الافتراضية للاعب:</span>
+                            <input id="setting-default-gravity" type="number" step="0.05" min="0" max="3" value="0.55" onchange="applyEngineSettings()" class="w-16 border border-slate-300 rounded px-1 py-0.5 text-center">
+                        </label>
+                        <label class="flex items-center justify-between bg-white border border-slate-200 rounded px-2 py-1.5 font-bold">
+                            <span>سرعة حركة اللاعب الافتراضية:</span>
+                            <input id="setting-default-speed" type="number" step="0.5" min="1" max="20" value="4.5" onchange="applyEngineSettings()" class="w-16 border border-slate-300 rounded px-1 py-0.5 text-center">
+                        </label>
+                        <label class="flex items-center justify-between bg-white border border-slate-200 rounded px-2 py-1.5 font-bold cursor-pointer">
+                            <span>تفعيل المؤثرات الصوتية (SFX)</span>
+                            <input id="setting-sfx-enabled" type="checkbox" checked onchange="applyEngineSettings()" class="accent-blue-600 w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between bg-white border border-slate-200 rounded px-2 py-1.5 font-bold cursor-pointer">
+                            <span>حفظ تلقائي للمشروع محلياً</span>
+                            <input id="setting-autosave" type="checkbox" checked onchange="applyEngineSettings()" class="accent-blue-600 w-4 h-4">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم بالإعدادات -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200">
+                    <button type="button" onclick="resetEngineSettings()" class="bg-slate-200 hover:bg-slate-300 text-slate-900 px-3 py-1.5 rounded font-bold cursor-pointer">
+                        <i class="fas fa-undo ml-1"></i>استعادة الافتراضي
                     </button>
-                    <button type="button" onclick="closeGameRunnerModal()" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-0.5 rounded text-xs font-bold cursor-pointer">
-                        <i class="fas fa-times ml-1"></i>إغلاق
-                    </button>
-                </div>
-            </div>
-            <div class="p-3 space-y-2 bg-slate-950 flex flex-col items-center">
-                <div class="relative w-full max-w-[640px] border-2 border-slate-700 rounded overflow-hidden bg-white shadow-xl">
-                    <canvas id="game-runner-canvas" width="640" height="360" class="block w-full h-auto"></canvas>
-                    <div id="game-runner-html-overlay" class="stage-html-overlay"></div>
-                </div>
-                <div class="w-full max-w-[640px] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
-                    <div>التحكم: <span class="text-amber-300 font-bold">الأسهم أو A / D</span> للحركة، و <span class="text-amber-300 font-bold">Space / W</span> للقفز</div>
                     <div class="flex items-center gap-1.5">
-                        <button type="button"
-                                onpointerdown="keys['ArrowRight']=true" onpointerup="keys['ArrowRight']=false" onpointerleave="keys['ArrowRight']=false"
-                                class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded font-bold cursor-pointer">يمين</button>
-                        <button type="button"
-                                onpointerdown="keys['ArrowLeft']=true" onpointerup="keys['ArrowLeft']=false" onpointerleave="keys['ArrowLeft']=false"
-                                class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded font-bold cursor-pointer">يسار</button>
-                        <button type="button"
-                                onpointerdown="keys['Space']=true" onpointerup="keys['Space']=false" onpointerleave="keys['Space']=false"
-                                class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-1.5 rounded font-bold cursor-pointer">قفز</button>
+                        <button type="button" onclick="applyEngineSettings(); closeSettingsModal(); showToast('تم حفظ وتطبيق إعدادات المحرك');" class="bg-blue-700 hover:bg-blue-600 text-white px-4 py-1.5 rounded font-bold cursor-pointer">
+                            <i class="fas fa-check ml-1"></i>حفظ وتطبيق
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- نافذة Adobe Flash Player -->
+    <!-- نافذة تشغيل اللعبة المستقلة (Standalone Game Runner Window) -->
+    <div id="game-runner-modal" class="modal-backdrop hidden">
+        <div class="modal-window w-[670px]">
+            <div class="title-bar">
+                <span class="font-bold"><i class="fas fa-gamepad ml-1"></i>StarDream Runtime — نافذة تشغيل اللعبة المستقلة</span>
+                <div class="flex items-center gap-1.5">
+                    <span id="runner-score-badge" class="bg-slate-900/80 text-amber-300 px-2 py-0.5 rounded text-xs font-bold">النقاط: 0</span>
+                    <button type="button" onclick="restartStandaloneGame()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded text-xs font-bold cursor-pointer">إعادة التشغيل</button>
+                    <button type="button" onclick="stopGamePreview()" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-0.5 rounded text-xs font-bold cursor-pointer">إغلاق</button>
+                </div>
+            </div>
+            <div class="p-3 bg-slate-900 flex flex-col items-center gap-2">
+                <canvas id="game-runner-canvas" width="640" height="360" class="w-full h-auto rounded border-2 border-amber-400 bg-white"></canvas>
+                <div class="w-full flex items-center justify-between text-xs text-white px-1">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onpointerdown="keys['ArrowRight']=true" onpointerup="keys['ArrowRight']=false" onpointerleave="keys['ArrowRight']=false" class="bg-slate-700 active:bg-amber-500 px-3 py-1.5 rounded font-bold">يمين</button>
+                        <button type="button" onpointerdown="keys['ArrowLeft']=true" onpointerup="keys['ArrowLeft']=false" onpointerleave="keys['ArrowLeft']=false" class="bg-slate-700 active:bg-amber-500 px-3 py-1.5 rounded font-bold">يسار</button>
+                        <button type="button" onpointerdown="keys['Space']=true" onpointerup="keys['Space']=false" onpointerleave="keys['Space']=false" class="bg-emerald-600 active:bg-emerald-400 px-4 py-1.5 rounded font-bold">قفز</button>
+                    </div>
+                    <span class="text-slate-300 text-[11px]">الأسهم / WASD للحركة والمسافة للقفز</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة Flash Player -->
     <div id="flash-player-modal" class="modal-backdrop hidden">
-        <div class="modal-window w-[680px] !bg-neutral-900 !text-neutral-100 !border-neutral-700">
-            <div class="title-bar !bg-neutral-800">
-                <span class="font-bold text-amber-300"><span class="bg-rose-600 text-white px-1.5 rounded ml-1">F</span>Adobe Flash Player</span>
-                <button type="button" onclick="closeFlashPlayerModal()" class="bg-rose-700 text-white px-2 py-0.5 rounded text-xs cursor-pointer">إغلاق</button>
+        <div class="modal-window w-[660px]">
+            <div class="title-bar">
+                <span class="font-bold"><i class="fas fa-film ml-1"></i>StarDream Flash Player 2010</span>
+                <button type="button" onclick="closeFlashPlayerModal()" class="bg-rose-700 hover:bg-rose-600 text-white px-2 py-0.5 rounded text-xs cursor-pointer">إغلاق</button>
             </div>
             <div class="p-3 space-y-2 text-xs">
                 <canvas id="flash-player-canvas" width="640" height="360" class="w-full h-auto rounded border border-neutral-700 bg-slate-950"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إدارة مشاريع المحرك -->
+    <div id="projects-manager-modal" class="modal-backdrop hidden">
+        <div class="modal-window w-[560px]">
+            <div class="title-bar">
+                <span class="font-bold"><i class="fas fa-folder-open ml-1"></i>مدير مشاريع StarDream Engine</span>
+                <button type="button" onclick="closeProjectsManager()" class="bg-rose-700 hover:bg-rose-600 text-white px-2 py-0.5 rounded text-xs cursor-pointer">إغلاق</button>
+            </div>
+            <div class="p-3 space-y-3 text-xs bg-white max-h-[82vh] overflow-y-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-300 rounded p-2.5">
+                    <div>
+                        <div class="font-bold text-slate-900">المشروع الحالي: <span id="pm-current-project-name" class="text-blue-700">مشروع فارغ</span></div>
+                        <div class="text-[11px] text-slate-600" id="pm-current-project-stats">1 شرائح • 0 كائنات</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="createNewBlankProject()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1.5 rounded font-bold cursor-pointer">
+                            <i class="fas fa-file ml-1"></i>مشروع جديد
+                        </button>
+                        <button type="button" onclick="saveCurrentProjectToLibrary()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded font-bold cursor-pointer">
+                            <i class="fas fa-save ml-1"></i>حفظ في المحرك
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="font-bold text-slate-800 border-b border-slate-200 pb-1">المشاريع المحفوظة في المحرك:</div>
+                    <div id="saved-projects-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1184,8 +1287,8 @@
 
         const project = {
             name: 'مشروع فارغ',
-            currentSlideIndex: 0,
             score: 0,
+            currentSlideIndex: 0,
             slides: [
                 {
                     name: 'الشريحة 1',
@@ -1193,11 +1296,25 @@
                     htmlOverlay: '',
                     drawingDataUrl: null,
                     tilemap: createDefaultTilemap(),
+                    tilemapObjects: {},
                     codeLanguage: 'javascript',
-                    script: `// اكتب كود اللعبة هنا\nconst player = getPlayer();\nif (player && keys["Space"] && player.onGround) {\n  player.vy = -11;\n  player.onGround = false;\n}`,
+                    script: '// اكتب كود اللعبة هنا\n// مثال: player.x += 20;',
                     objects: []
                 }
             ]
+        };
+
+        const engineSettings = {
+            uiLang: 'ar',
+            themeStyle: 'aero2010',
+            showStageGrid: false,
+            snapToGrid: false,
+            gridStep: 16,
+            showCoords: true,
+            defaultGravity: 0.55,
+            defaultSpeed: 4.5,
+            sfxEnabled: true,
+            autoSave: true
         };
 
         let selectedObjectId = null;
@@ -1208,50 +1325,41 @@
         let symmetryEnabled = false;
         let engineRunning = false;
         let engineRaf = null;
+        let gameSnapshotBeforeRun = null;
 
-        // طبقة الرسم الحر الخاصة بالمسرح (Offscreen Canvas)
-        const drawingLayerCanvas = document.createElement('canvas');
-        drawingLayerCanvas.width = 640;
-        drawingLayerCanvas.height = 360;
-        const drawingLayerCtx = drawingLayerCanvas.getContext('2d');
-
-        // سجل التراجع للرسم على المسرح
-        const drawingUndoStack = [];
-
-        // تتبع حدود الرسمة الحرة الأخيرة لتحويلها لكائن (F8)
-        let strokeBounds = null;
-
+        let tileBrush = 1;
+        let tilemapSelectedStageObjId = null;
+        let currentPico8TileColor = '#29adff';
+        let showTilemapGridLines = true;
+        let isTilemapPainting = false;
         const keys = {};
-        window.addEventListener('keydown', (e) => {
-            keys[e.code] = true;
-            keys[e.key] = true;
-            if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
-                e.preventDefault();
-                undoDrawingAction();
-            }
-        });
-        window.addEventListener('keyup', (e) => {
-            keys[e.code] = false;
-            keys[e.key] = false;
-        });
+        window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+        window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
         function getCurrentSlide() {
             return project.slides[project.currentSlideIndex] || project.slides[0];
         }
 
         function getSelectedObject() {
-            const s = getCurrentSlide();
-            return s.objects.find((o) => o.id === selectedObjectId) || null;
+            const slide = getCurrentSlide();
+            return slide.objects.find((o) => o.id === selectedObjectId) || null;
         }
+
+        const drawingLayerCanvas = document.createElement('canvas');
+        drawingLayerCanvas.width = 640;
+        drawingLayerCanvas.height = 360;
+        const drawingLayerCtx = drawingLayerCanvas.getContext('2d');
+        const drawingUndoStack = [];
+        let strokeBounds = null;
 
         function pushDrawingUndoSnapshot() {
             drawingUndoStack.push(drawingLayerCanvas.toDataURL('image/png'));
-            if (drawingUndoStack.length > 25) drawingUndoStack.shift();
+            if (drawingUndoStack.length > 20) drawingUndoStack.shift();
         }
 
         function undoDrawingAction() {
             if (!drawingUndoStack.length) {
-                showToast('لا توجد خطوات رسم إضافية للتراجع عنها');
+                showToast('لا توجد خطوات رسم للتراجع عنها');
                 return;
             }
             const prevUrl = drawingUndoStack.pop();
@@ -1261,7 +1369,7 @@
                 drawingLayerCtx.drawImage(img, 0, 0);
                 saveDrawingLayerToCurrentSlide();
                 renderStage();
-                showToast('تم التراجع عن خطوة الرسم');
+                showToast('تم التراجع عن آخر خطوة رسم');
             };
             img.src = prevUrl;
         }
@@ -1617,6 +1725,10 @@
 
             canvas.addEventListener('pointermove', (e) => {
                 const pt = getPos(e);
+                const coordsBadge = document.getElementById('stage-coords-badge');
+                if (coordsBadge && engineSettings.showCoords) {
+                    coordsBadge.textContent = `X: ${Math.round(pt.x)}, Y: ${Math.round(pt.y)}`;
+                }
                 if (isDrawingStroke && (activeTool === 'brush' || activeTool === 'eraser')) {
                     drawBrushSegment(lastDrawX, lastDrawY, pt.x, pt.y);
                     lastDrawX = pt.x;
@@ -1639,8 +1751,15 @@
                     return;
                 }
                 if (draggingObj && activeTool === 'select') {
-                    draggingObj.x = Math.max(0, Math.min(canvas.width - draggingObj.w, pt.x - dragOffsetX));
-                    draggingObj.y = Math.max(0, Math.min(canvas.height - draggingObj.h, pt.y - dragOffsetY));
+                    let nextX = pt.x - dragOffsetX;
+                    let nextY = pt.y - dragOffsetY;
+                    if (engineSettings.snapToGrid && engineSettings.gridStep > 1) {
+                        const step = engineSettings.gridStep;
+                        nextX = Math.round(nextX / step) * step;
+                        nextY = Math.round(nextY / step) * step;
+                    }
+                    draggingObj.x = Math.max(0, Math.min(canvas.width - draggingObj.w, nextX));
+                    draggingObj.y = Math.max(0, Math.min(canvas.height - draggingObj.h, nextY));
                     draggingObj.vx = 0;
                     draggingObj.vy = 0;
                     renderInspector();
@@ -2102,9 +2221,9 @@
                 h: type === 'rect' ? 24 : (type === 'text' ? 28 : 40),
                 vx: 0,
                 vy: 0,
-                speed: isPlayer ? 4.5 : 0,
+                speed: isPlayer ? engineSettings.defaultSpeed : 0,
                 jumpForce: isPlayer ? -11 : 0,
-                gravity: isPlayer ? 0.55 : 0,
+                gravity: isPlayer ? engineSettings.defaultGravity : 0,
                 onGround: false,
                 color: colors[type] || '#3b82f6',
                 text: type === 'text' ? 'نص جديد' : ''
@@ -2380,533 +2499,366 @@
             ctx.fillStyle = slide.bgColor || '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            const tilemapObjs = ensureSlideTilemapObjects(slide);
+            if (showSelection && engineSettings.showStageGrid) {
+                const step = Math.max(4, engineSettings.gridStep || 16);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1;
+                for (let gx = step; gx < canvas.width; gx += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, canvas.height);
+                    ctx.stroke();
+                }
+                for (let gy = step; gy < canvas.height; gy += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, gy);
+                    ctx.lineTo(canvas.width, gy);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
 
-            // الخريطة
+            if (drawingLayerCanvas) {
+                ctx.drawImage(drawingLayerCanvas, 0, 0);
+            }
+
+            const tilemapObjs = ensureSlideTilemapObjects(slide);
             for (let r = 0; r < TILE_ROWS; r++) {
                 for (let c = 0; c < TILE_COLS; c++) {
-                    const t = slide.tilemap[r][c];
+                    const t = slide.tilemap?.[r]?.[c] || 0;
                     const tx = c * TILE_W;
                     const ty = r * TILE_H;
-                    const customObjMeta = tilemapObjs[`${r},${c}`];
-                    if (customObjMeta) {
-                        drawTilemapObjectIcon(ctx, customObjMeta, tx, ty, TILE_W, TILE_H);
+                    const meta = tilemapObjs[`${r},${c}`];
+                    if (meta) {
+                        drawTilemapObjectIcon(ctx, meta, tx, ty, TILE_W, TILE_H);
                     } else if (t === 1) {
                         ctx.fillStyle = '#0f766e';
                         ctx.fillRect(tx, ty, TILE_W - 1, TILE_H - 1);
                     } else if (t === 2) {
                         ctx.fillStyle = '#f59e0b';
-                        drawStarShape(ctx, tx + TILE_W / 2, ty + TILE_H / 2, 5, 11, 5);
+                        drawStarShape(ctx, tx + TILE_W / 2, ty + TILE_H / 2, 5, 13, 6);
                     } else if (t === 3) {
                         ctx.fillStyle = '#e11d48';
-                        ctx.fillRect(tx + 4, ty + TILE_H - 10, TILE_W - 8, 10);
+                        ctx.beginPath();
+                        ctx.moveTo(tx + TILE_W / 2, ty + 4);
+                        ctx.lineTo(tx + TILE_W - 4, ty + TILE_H - 4);
+                        ctx.lineTo(tx + 4, ty + TILE_H - 4);
+                        ctx.closePath();
+                        ctx.fill();
                     } else if (t === 4) {
-                        // جدار PICO-8 مع نمط طوب كلاسيكي
-                        ctx.fillStyle = '#5f574f';
+                        ctx.fillStyle = '#0284c7';
                         ctx.fillRect(tx, ty, TILE_W - 1, TILE_H - 1);
-                        ctx.strokeStyle = '#1d2b53';
-                        ctx.lineWidth = 1.5;
-                        ctx.strokeRect(tx + 1, ty + 1, TILE_W - 3, TILE_H - 3);
+                        ctx.strokeStyle = '#bae6fd';
+                        ctx.strokeRect(tx + 3, ty + 3, TILE_W - 7, TILE_H - 7);
                     } else if (t === 5) {
-                        // زنبرك قفز أخضر/أصفر
-                        ctx.fillStyle = '#00e436';
-                        ctx.fillRect(tx + 6, ty + TILE_H - 14, TILE_W - 12, 12);
-                        ctx.fillStyle = '#ffec27';
-                        ctx.fillRect(tx + 4, ty + TILE_H - 17, TILE_W - 8, 4);
+                        ctx.fillStyle = '#10b981';
+                        ctx.fillRect(tx + 4, ty + TILE_H - 12, TILE_W - 8, 10);
                     }
                 }
             }
 
-            // طبقة الرسم الحر للمسرح
-            ctx.drawImage(drawingLayerCanvas, 0, 0);
-
-            // الكائنات
-            for (const o of slide.objects) {
-                if (o.spriteImg && o.spriteImg.complete) {
+            for (const o of slide.objects || []) {
+                ctx.save();
+                if (o.spriteImg && o.spriteImg.complete && o.spriteDataUrl) {
                     ctx.drawImage(o.spriteImg, o.x, o.y, o.w, o.h);
                 } else {
                     ctx.fillStyle = o.color || '#3b82f6';
                     if (o.type === 'circle') {
                         ctx.beginPath();
-                        ctx.arc(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, 0, Math.PI * 2);
+                        ctx.ellipse(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, o.h / 2, 0, 0, Math.PI * 2);
                         ctx.fill();
                     } else if (o.type === 'star') {
-                        drawStarShape(ctx, o.x + o.w / 2, o.y + o.h / 2, 5, o.w / 2, o.w / 4);
+                        drawStarShape(ctx, o.x + o.w / 2, o.y + o.h / 2, 5, Math.min(o.w, o.h) / 2, Math.min(o.w, o.h) / 4);
                     } else if (o.type === 'text') {
+                        ctx.fillStyle = o.color || '#1e293b';
                         ctx.font = 'bold 16px Cairo, sans-serif';
-                        ctx.fillText(o.text || 'نص', o.x + 6, o.y + 20);
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(o.text || o.name || 'نص', o.x + 4, o.y + o.h / 2);
                     } else {
                         ctx.fillRect(o.x, o.y, o.w, o.h);
+                        if (o.type === 'player') {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(o.x + o.w * 0.22, o.y + o.h * 0.24, 5, 5);
+                            ctx.fillRect(o.x + o.w * 0.62, o.y + o.h * 0.24, 5, 5);
+                        }
                     }
-                }
-
-                if (o.type === 'player') {
-                    ctx.fillStyle = '#0f172a';
-                    ctx.font = 'bold 12px Cairo, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('لاعب', o.x + o.w / 2, o.y - 4);
-                    ctx.textAlign = 'start';
                 }
 
                 if (showSelection && o.id === selectedObjectId) {
                     ctx.strokeStyle = '#2563eb';
                     ctx.lineWidth = 2;
-                    ctx.setLineDash([4, 2]);
+                    ctx.setLineDash([4, 3]);
                     ctx.strokeRect(o.x - 2, o.y - 2, o.w + 4, o.h + 4);
-                    ctx.setLineDash([]);
                 }
+                ctx.restore();
             }
         }
 
         function renderStage() {
             const canvas = document.getElementById('editor-canvas');
             if (!canvas) return;
-            drawSlideOnCanvas(canvas.getContext('2d'), canvas, getCurrentSlide(), !engineRunning);
+            const ctx = canvas.getContext('2d');
+            drawSlideOnCanvas(ctx, canvas, getCurrentSlide(), true);
         }
 
         function updateScore() {
-            const el = document.getElementById('stage-score-badge');
-            if (el) el.textContent = `النقاط: ${project.score}`;
-            const runnerScore = document.getElementById('game-runner-score');
-            if (runnerScore) runnerScore.textContent = `النقاط: ${project.score}`;
+            const b1 = document.getElementById('stage-score-badge');
+            const b2 = document.getElementById('runner-score-badge');
+            if (b1) b1.textContent = `النقاط: ${project.score}`;
+            if (b2) b2.textContent = `النقاط: ${project.score}`;
         }
 
-        let runtimeBackupSnapshot = null;
-
-        function createRuntimeSnapshot() {
-            const slide = getCurrentSlide();
-            return {
-                score: project.score,
-                bgColor: slide.bgColor,
-                htmlOverlay: slide.htmlOverlay,
-                tilemap: slide.tilemap.map((row) => [...row]),
-                tilemapObjects: JSON.parse(JSON.stringify(slide.tilemapObjects || {})),
-                objects: slide.objects.map((o) => ({
-                    ...o,
-                    spriteImg: undefined,
-                    _tileImg: undefined
-                }))
-            };
-        }
-
-        function restoreRuntimeSnapshot(snap) {
-            if (!snap) return;
-            const slide = getCurrentSlide();
-            project.score = snap.score;
-            slide.bgColor = snap.bgColor;
-            slide.htmlOverlay = snap.htmlOverlay;
-            slide.tilemap = snap.tilemap.map((row) => [...row]);
-            slide.tilemapObjects = JSON.parse(JSON.stringify(snap.tilemapObjects || {}));
-            slide.objects = snap.objects.map((o) => {
-                const restored = { ...o };
-                if (restored.spriteDataUrl) {
-                    const im = new Image();
-                    im.src = restored.spriteDataUrl;
-                    restored.spriteImg = im;
-                }
-                return restored;
-            });
-            updateScore();
-            const runnerOverlay = document.getElementById('game-runner-html-overlay');
-            if (runnerOverlay) runnerOverlay.innerHTML = slide.htmlOverlay || '';
-        }
-
-        function startGamePreview() {
-            if (engineRunning) {
-                closeGameRunnerModal();
-                return;
-            }
-            setActiveTool('select');
-            runtimeBackupSnapshot = createRuntimeSnapshot();
-            engineRunning = true;
-
-            const btn = document.getElementById('btn-top-play');
-            if (btn) btn.innerHTML = '<i class="fas fa-stop"></i><span>إيقاف اللعبة</span>';
-
-            const modal = document.getElementById('game-runner-modal');
-            const titleEl = document.getElementById('game-runner-title');
-            const runnerCanvas = document.getElementById('game-runner-canvas');
-            const runnerOverlay = document.getElementById('game-runner-html-overlay');
-            const slide = getCurrentSlide();
-
-            if (titleEl) titleEl.textContent = `${project.name} — ${slide.name}`;
-            if (runnerOverlay) runnerOverlay.innerHTML = slide.htmlOverlay || '';
-            updateScore();
-            if (modal) modal.classList.remove('hidden');
-
-            // تشغيل سكربت الشريحة عند بدء اللعبة المستقلة
-            if (slide.script && slide.script.trim()) {
-                runSlideScript();
-            }
-
-            const runnerCtx = runnerCanvas ? runnerCanvas.getContext('2d') : null;
-            function loop() {
-                if (!engineRunning) return;
-                stepPhysics();
-                if (runnerCtx && runnerCanvas) {
-                    drawSlideOnCanvas(runnerCtx, runnerCanvas, getCurrentSlide(), false);
-                }
-                engineRaf = requestAnimationFrame(loop);
-            }
-            loop();
-            showToast('تم فتح نافذة تشغيل اللعبة المستقلة');
-        }
-
-        function restartGameRunner() {
-            if (!runtimeBackupSnapshot) return;
-            restoreRuntimeSnapshot(runtimeBackupSnapshot);
-            const slide = getCurrentSlide();
-            if (slide.script && slide.script.trim()) {
-                runSlideScript();
-            }
-            showToast('تمت إعادة تشغيل اللعبة');
-        }
-
-        function closeGameRunnerModal() {
-            engineRunning = false;
-            cancelAnimationFrame(engineRaf);
-            const modal = document.getElementById('game-runner-modal');
-            if (modal) modal.classList.add('hidden');
-            const btn = document.getElementById('btn-top-play');
-            if (btn) btn.innerHTML = '<i class="fas fa-play"></i><span>تشغيل اللعبة</span>';
-            if (runtimeBackupSnapshot) {
-                restoreRuntimeSnapshot(runtimeBackupSnapshot);
-                runtimeBackupSnapshot = null;
-            }
-            refreshUI();
-            showToast('تم إغلاق نافذة اللعبة والعودة للمحرر');
-        }
-
-        // --- واجهة الشرائح والخصائص والخط الزمني ---
         function renderSlidesPanel() {
-            const el = document.getElementById('slides-list');
-            if (!el) return;
-            el.innerHTML = '';
+            const list = document.getElementById('slides-list');
+            if (!list) return;
+            list.innerHTML = '';
             project.slides.forEach((s, idx) => {
                 const div = document.createElement('div');
                 div.className = `slide-thumb ${idx === project.currentSlideIndex ? 'active' : ''}`;
-                div.textContent = `${idx + 1}. ${s.name}`;
+                div.innerHTML = `<div class="text-[10px] text-slate-600">#${idx + 1}</div><div class="truncate">${s.name}</div>`;
                 div.onclick = () => {
                     project.currentSlideIndex = idx;
-                    selectedObjectId = getCurrentSlide().objects[0]?.id || null;
+                    selectedObjectId = s.objects[0]?.id || null;
                     loadDrawingLayerForCurrentSlide(() => refreshUI());
                 };
-                el.appendChild(div);
+                list.appendChild(div);
             });
         }
 
+        function updateSelectedProp(prop, val) {
+            const obj = getSelectedObject();
+            if (!obj) return;
+            if (prop === 'x' || prop === 'y' || prop === 'w' || prop === 'h' || prop === 'speed' || prop === 'gravity') {
+                obj[prop] = Math.max(prop === 'w' || prop === 'h' ? 8 : -9999, Number(val) || 0);
+            } else {
+                obj[prop] = val;
+            }
+            renderStage();
+            renderSlidesPanel();
+        }
+
         function renderInspector() {
-            const el = document.getElementById('inspector-content');
+            const box = document.getElementById('inspector-content');
+            const langSel = document.getElementById('slide-code-language');
             const scriptBox = document.getElementById('slide-script-editor');
-            const langSelect = document.getElementById('slide-code-language');
             const slide = getCurrentSlide();
-            if (langSelect) langSelect.value = slide.codeLanguage || 'javascript';
-            if (scriptBox) scriptBox.value = slide.script || '';
-            if (!el) return;
+            if (langSel) langSel.value = slide.codeLanguage || 'javascript';
+            if (scriptBox && document.activeElement !== scriptBox) {
+                scriptBox.value = slide.script || '';
+            }
+            if (!box) return;
             const obj = getSelectedObject();
             if (!obj) {
-                el.innerHTML = '<div class="text-slate-500">لا يوجد كائن محدد</div>';
+                box.innerHTML = `<div class="text-slate-500 text-[11px]">لا يوجد كائن محدد. أدرج كائناً أو انقر عليه في المسرح.</div>`;
                 return;
             }
-            el.innerHTML = `
-                <div class="flex items-center justify-between gap-1">
-                    <span class="font-bold">الاسم:</span>
-                    <input type="text" value="${obj.name}" onchange="updateSelectedProp('name', this.value)" class="w-32 border border-slate-300 rounded px-1 py-0.5 text-xs">
-                </div>
-                <div class="grid grid-cols-2 gap-1">
-                    <label class="flex items-center justify-between">X: <input type="number" value="${Math.round(obj.x)}" onchange="updateSelectedProp('x', Number(this.value))" class="w-16 border border-slate-300 rounded px-1"></label>
-                    <label class="flex items-center justify-between">Y: <input type="number" value="${Math.round(obj.y)}" onchange="updateSelectedProp('y', Number(this.value))" class="w-16 border border-slate-300 rounded px-1"></label>
-                </div>
-                <div class="grid grid-cols-2 gap-1">
-                    <label class="flex items-center justify-between">العرض W: <input type="number" min="8" max="640" value="${Math.round(obj.w || 40)}" onchange="updateSelectedProp('w', Math.max(8, Number(this.value) || 40))" class="w-14 border border-slate-300 rounded px-1"></label>
-                    <label class="flex items-center justify-between">الارتفاع H: <input type="number" min="8" max="360" value="${Math.round(obj.h || 40)}" onchange="updateSelectedProp('h', Math.max(8, Number(this.value) || 40))" class="w-14 border border-slate-300 rounded px-1"></label>
-                </div>
-                <div class="flex items-center justify-between">
-                    <span>اللون:</span>
-                    <input type="color" value="${obj.color || '#3b82f6'}" onchange="updateSelectedProp('color', this.value)" class="w-8 h-5 cursor-pointer">
+            box.innerHTML = `
+                <div class="space-y-1">
+                    <label class="block font-bold">الاسم:
+                        <input type="text" value="${obj.name || ''}" oninput="updateSelectedProp('name', this.value)" class="w-full border border-slate-300 rounded px-1.5 py-0.5 mt-0.5">
+                    </label>
+                    <div class="grid grid-cols-2 gap-1">
+                        <label class="font-bold">X:
+                            <input type="number" value="${Math.round(obj.x)}" oninput="updateSelectedProp('x', this.value)" class="w-full border border-slate-300 rounded px-1 py-0.5">
+                        </label>
+                        <label class="font-bold">Y:
+                            <input type="number" value="${Math.round(obj.y)}" oninput="updateSelectedProp('y', this.value)" class="w-full border border-slate-300 rounded px-1 py-0.5">
+                        </label>
+                        <label class="font-bold">العرض (W):
+                            <input type="number" min="8" max="640" value="${Math.round(obj.w)}" oninput="updateSelectedProp('w', this.value)" class="w-full border border-slate-300 rounded px-1 py-0.5">
+                        </label>
+                        <label class="font-bold">الارتفاع (H):
+                            <input type="number" min="8" max="360" value="${Math.round(obj.h)}" oninput="updateSelectedProp('h', this.value)" class="w-full border border-slate-300 rounded px-1 py-0.5">
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="font-bold">اللون:</span>
+                        <input type="color" value="${obj.color || '#3b82f6'}" onchange="updateSelectedProp('color', this.value)" class="w-10 h-5 border-0 cursor-pointer">
+                    </div>
+                    ${obj.type === 'text' ? `<label class="block font-bold">النص:
+                        <input type="text" value="${obj.text || ''}" oninput="updateSelectedProp('text', this.value)" class="w-full border border-slate-300 rounded px-1.5 py-0.5 mt-0.5">
+                    </label>` : ''}
                 </div>
             `;
         }
 
-        function updateSelectedProp(key, val) {
-            const obj = getSelectedObject();
-            if (!obj) return;
-            obj[key] = val;
-            if (key === 'color') fillColor = val;
-            renderStage();
-        }
-
         function applyScratchAction(action) {
-            const obj = getSelectedObject() || getCurrentSlide().objects.find((o) => o.type === 'player') || getCurrentSlide().objects[0];
-            if (!obj) {
-                showToast('أضف كائناً أو شخصية لاعب أولاً');
+            const slide = getCurrentSlide();
+            const target = getSelectedObject() || slide.objects.find((o) => o.type === 'player') || slide.objects[0];
+            if (!target && action !== 'sfx') {
+                showToast('أدرج لاعباً أو كائناً أولاً');
                 return;
             }
-            selectedObjectId = obj.id;
-            if (action === 'right') obj.x = Math.min(640 - obj.w, obj.x + 16);
-            else if (action === 'left') obj.x = Math.max(0, obj.x - 16);
-            else if (action === 'jump') { obj.vy = -11; obj.onGround = false; playSfx('قفز'); }
+            if (action === 'right') target.x = Math.min(640 - target.w, target.x + 16);
+            else if (action === 'left') target.x = Math.max(0, target.x - 16);
+            else if (action === 'jump') target.y = Math.max(0, target.y - 24);
             else if (action === 'sfx') playSfx('قفز');
             renderStage();
             renderInspector();
         }
 
         function changeSlideCodeLanguage(lang) {
-            const slide = getCurrentSlide();
-            slide.codeLanguage = lang || 'javascript';
-            const scriptBox = document.getElementById('slide-script-editor');
-            if (scriptBox && !scriptBox.value.trim()) {
-                const samples = {
-                    python: `# بايثون داخل StarDream\nmove_right(24)\njump(-11)\nadd_score(10)\nplay_sound("عملة")`,
-                    lua: `-- لوا / PICO-8 داخل StarDream\nbtn_right(24)\njump(-11)\nadd_score(10)\nsfx("عملة")`,
-                    starscript: `// StarScript بالعربية\nتحرك_يمين(24)\nاقفز(-11)\nأضف_نقاط(10)\nتشغيل_صوت("عملة")`,
-                    c: `// كود C داخل StarDream\nmove_right(20);\njump(-11);\nadd_score(10);`,
-                    cpp: `// كود C++ داخل StarDream\nmove_right(20);\njump(-11);\nadd_score(10);`,
-                    csharp: `// كود C# داخل StarDream\nMoveRight(20);\nJump(-11);\nAddScore(10);`,
-                    java: `// كود Java داخل StarDream\nmoveRight(20);\njump(-11);\naddScore(10);`,
-                    typescript: `// كود TypeScript داخل StarDream\nconst p = getPlayer();\nmoveRight(20);\naddScore(10);`,
-                    go: `// كود Go داخل StarDream\nmoveRight(20)\njump(-11)\naddScore(10)`,
-                    rust: `// كود Rust داخل StarDream\nmove_right(20);\njump(-11);\nadd_score(10);`,
-                    php: `<?php\n// كود PHP داخل StarDream\nmove_right(20);\njump(-11);\nadd_score(10);\n?>`,
-                    ruby: `# كود Ruby داخل StarDream\nmove_right(20)\njump(-11)\nadd_score(10)`,
-                    kotlin: `// كود Kotlin داخل StarDream\nmoveRight(20)\njump(-11)\naddScore(10)`,
-                    swift: `// كود Swift داخل StarDream\nmoveRight(20)\njump(-11)\naddScore(10)`,
-                    dart: `// كود Dart داخل StarDream\nmoveRight(20);\njump(-11);\naddScore(10);`,
-                    gdscript: `# كود GDScript داخل StarDream\nmove_right(20)\njump(-11)\nadd_score(10)`,
-                    bash: `# كود Bash داخل StarDream\nmove_right 20\njump -11\nadd_score 10`,
-                    sql: `-- أوامر SQL داخل StarDream\nUPDATE score SET points = points + 15;\nSELECT move_right(20);`,
-                    html: `<!-- كود HTML داخل StarDream -->\n<div style="background:#fef08a;padding:6px;font-weight:bold;border-radius:4px">رسالة من كود HTML</div>`,
-                    css: `/* كود CSS داخل StarDream */\nstage { background: #e0f2fe; }\nplayer { color: #16a34a; }`
-                };
-                if (samples[lang]) {
-                    scriptBox.value = samples[lang];
-                    slide.script = samples[lang];
-                }
-            }
-            showToast(`تم اختيار اللغة: ${lang}`);
-        }
-
-        function transpileCodeToJs(lang, rawCode) {
-            let code = String(rawCode || '');
-
-            // إزالة وسوم/تعليقات اللغات المختلفة مع الحفاظ على السلوك المنطقي
-            if (lang === 'html') {
-                const escapedHtml = code.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
-                return `setHtmlOverlay(\`${escapedHtml}\`);`;
-            }
-
-            if (lang === 'css') {
-                const bgMatch = code.match(/background\s*:\s*([^;}]+)/i);
-                const colorMatch = code.match(/(?:player|color)\s*:\s*([^;}]+)/i);
-                const lines = [];
-                if (bgMatch) lines.push(`setBgColor("${bgMatch[1].trim().replace(/"/g, '')}");`);
-                if (colorMatch) lines.push(`setPlayerColor("${colorMatch[1].trim().replace(/"/g, '')}");`);
-                return lines.join('\n') || 'showToast("تم تطبيق أنماط CSS");';
-            }
-
-            if (lang === 'sql') {
-                const scoreMatch = code.match(/points\s*=\s*points\s*\+\s*(\d+)/i);
-                const moveMatch = code.match(/move_right\s*\(\s*(-?\d+)\s*\)/i);
-                const out = [];
-                if (scoreMatch) out.push(`addScore(${Number(scoreMatch[1])});`);
-                if (moveMatch) out.push(`moveRight(${Number(moveMatch[1])});`);
-                return out.join('\n') || 'addScore(10);';
-            }
-
-            if (lang === 'php') {
-                code = code.replace(/<\?php|\?>/g, '').replace(/\$(\w+)/g, '$1');
-            }
-
-            if (lang === 'bash' || lang === 'powershell' || lang === 'batch') {
-                code = code
-                    .replace(/^#.*$/gm, '')
-                    .replace(/\bmove_right\s+(-?\d+)/gi, 'moveRight($1);')
-                    .replace(/\bmove_left\s+(-?\d+)/gi, 'moveLeft($1);')
-                    .replace(/\bjump\s+(-?\d+)/gi, 'jump($1);')
-                    .replace(/\badd_score\s+(-?\d+)/gi, 'addScore($1);');
-            }
-
-            if (lang === 'starscript') {
-                code = code
-                    .replace(/تحرك_يمين\s*\(([^)]*)\)/g, (_, a) => `moveRight(${a.trim() || 16});`)
-                    .replace(/تحرك_يسار\s*\(([^)]*)\)/g, (_, a) => `moveLeft(${a.trim() || 16});`)
-                    .replace(/اقفز\s*\(([^)]*)\)/g, (_, a) => `jump(${a.trim() || -11});`)
-                    .replace(/تشغيل_صوت\s*\(([^)]*)\)/g, (_, a) => `playSfx(${a.trim() || '"قفز"'});`)
-                    .replace(/أضف_نقاط\s*\(([^)]*)\)/g, (_, a) => `addScore(${a.trim() || 10});`);
-            }
-
-            if (lang === 'python' || lang === 'gdscript' || lang === 'ruby') {
-                code = code
-                    .replace(/#.*$/gm, '')
-                    .replace(/\bTrue\b/g, 'true')
-                    .replace(/\bFalse\b/g, 'false')
-                    .replace(/\bNone\b|\bnil\b/g, 'null')
-                    .replace(/def\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*:?/g, 'function $1($2) {');
-            }
-
-            if (lang === 'lua') {
-                code = code
-                    .replace(/--.*$/gm, '')
-                    .replace(/\blocal\s+/g, 'let ')
-                    .replace(/\bfunction\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)/g, 'function $1($2) {')
-                    .replace(/\bbtn_right\s*\(([^)]*)\)/g, (_, a) => `moveRight(${a.trim() || 16});`)
-                    .replace(/\bbtn_left\s*\(([^)]*)\)/g, (_, a) => `moveLeft(${a.trim() || 16});`)
-                    .replace(/\bsfx\s*\(([^)]*)\)/g, (_, a) => `playSfx(${a.trim() || '"قفز"'});`)
-                    .replace(/\bend\b/g, '}');
-            }
-
-            // توحيد أسماء الدوال الشائعة عبر مختلف اللغات (snake_case / PascalCase / camelCase)
-            code = code
-                .replace(/\b(?:move_right|MoveRight)\s*\(([^)]*)\)/g, (_, a) => `moveRight(${a.trim() || 16})`)
-                .replace(/\b(?:move_left|MoveLeft)\s*\(([^)]*)\)/g, (_, a) => `moveLeft(${a.trim() || 16})`)
-                .replace(/\b(?:jump|Jump)\s*\(([^)]*)\)/g, (_, a) => `jump(${a.trim() || -11})`)
-                .replace(/\b(?:add_score|AddScore)\s*\(([^)]*)\)/g, (_, a) => `addScore(${a.trim() || 10})`)
-                .replace(/\b(?:play_sound|PlaySound)\s*\(([^)]*)\)/g, (_, a) => `playSfx(${a.trim() || '"قفز"'})`)
-                .replace(/\b(?:print|println|fmt\.Println|Console\.WriteLine|System\.out\.println)\s*\(([^)]*)\)/g, (_, a) => `showToast(${a.trim() || '"تم"'});`);
-
-            return code;
+            getCurrentSlide().codeLanguage = lang;
         }
 
         function runSlideScript() {
-            const box = document.getElementById('slide-script-editor');
-            const langSelect = document.getElementById('slide-code-language');
-            if (!box) return;
             const slide = getCurrentSlide();
-            const lang = langSelect?.value || slide.codeLanguage || 'javascript';
-            slide.codeLanguage = lang;
-            slide.script = box.value;
-
+            const editor = document.getElementById('slide-script-editor');
+            const code = editor ? editor.value : (slide.script || '');
+            slide.script = code;
+            const player = slide.objects.find((o) => o.type === 'player') || getSelectedObject() || slide.objects[0];
             try {
-                const jsCode = transpileCodeToJs(lang, box.value);
-                const getPlayer = () => slide.objects.find((o) => o.type === 'player') || getSelectedObject();
-                const moveRight = (dx = 16) => { const p = getPlayer(); if (p) p.x = Math.min(640 - p.w, p.x + (Number(dx) || 16)); };
-                const moveLeft = (dx = 16) => { const p = getPlayer(); if (p) p.x = Math.max(0, p.x - (Number(dx) || 16)); };
-                const jump = (vy = -11) => { const p = getPlayer(); if (p) { p.vy = Number(vy) || -11; p.onGround = false; playSfx('قفز'); } };
-                const addScore = (pts = 10) => { project.score += Number(pts) || 10; updateScore(); };
-                const setBgColor = (col) => { slide.bgColor = col; };
-                const setPlayerColor = (col) => { const p = getPlayer(); if (p) p.color = col; };
-                const setHtmlOverlay = (html) => {
-                    slide.htmlOverlay = html;
-                    const ov = document.getElementById('stage-html-overlay');
-                    if (ov) ov.innerHTML = html;
-                };
-
-                new Function(
-                    'getPlayer', 'keys', 'playSfx', 'moveRight', 'moveLeft', 'jump', 'addScore',
-                    'setBgColor', 'setPlayerColor', 'setHtmlOverlay', 'showToast', 'project', 'slide',
-                    jsCode
-                )(
-                    getPlayer, keys, playSfx, moveRight, moveLeft, jump, addScore,
-                    setBgColor, setPlayerColor, setHtmlOverlay, showToast, project, slide
-                );
-
+                let jsCode = code;
+                const lang = slide.codeLanguage || 'javascript';
+                if (lang === 'starscript') {
+                    jsCode = code
+                        .replace(/تحرك_يمين\((.*?)\)/g, 'if(player) player.x += ($1 || 20);')
+                        .replace(/تحرك_يسار\((.*?)\)/g, 'if(player) player.x -= ($1 || 20);')
+                        .replace(/اقفز\((.*?)\)/g, 'if(player) player.y -= ($1 || 30);')
+                        .replace(/نقاط\s*\+=\s*(\d+)/g, 'score += $1;')
+                        .replace(/صوت\(["'](.*?)["']\)/g, 'playSfx("$1");');
+                } else if (lang === 'python' || lang === 'lua') {
+                    jsCode = code
+                        .replace(/^\s*#.*$/gm, '')
+                        .replace(/^\s*--.*$/gm, '')
+                        .replace(/\bprint\(/g, 'showToast(')
+                        .replace(/\bTrue\b/g, 'true')
+                        .replace(/\bFalse\b/g, 'false');
+                }
+                const fn = new Function('slide', 'player', 'objects', 'playSfx', 'showToast', 'project', `
+                    let score = project.score;
+                    ${jsCode}
+                    project.score = score;
+                `);
+                fn(slide, player, slide.objects, playSfx, showToast, project);
+                updateScore();
                 renderStage();
                 renderInspector();
-                showToast(`تم تنفيذ الكود (${lang})`);
-            } catch (e) {
-                showToast('خطأ في الكود: ' + e.message);
+                showToast('تم تنفيذ الكود بنجاح');
+            } catch (err) {
+                showToast('خطأ برمجي: ' + err.message);
             }
         }
 
-        // --- محرر الخرائط (نمط MakeCode Arcade و PICO-8 وكائنات المسرح) ---
-        let tileBrush = 1;
-        let currentPico8TileColor = '#29adff';
-        let showTilemapGridLines = true;
-        let isTilemapPainting = false;
-        let tilemapSelectedStageObjId = null;
-
-        function updateTilemapStatusBar(r = null, c = null) {
-            const brushLabel = document.getElementById('tilemap-active-brush-label');
-            const coordLabel = document.getElementById('tilemap-coord-label');
-            if (brushLabel) {
-                const mapNames = {
-                    0: '0 (مربع فارغ)',
-                    1: '1 (منصة صلبة)',
-                    2: '2 (نجمة +15)',
-                    3: '3 (فخ خطير)',
-                    4: '4 (جدار PICO-8 صلب)',
-                    5: '5 (زنبرك قفز)',
-                    pico8_color: `لون PICO-8 (${currentPico8TileColor})`,
-                    stage_obj: `كائن المسرح (${getSelectedStageObjectForTilemap()?.name || 'غير محدد'})`
-                };
-                brushLabel.textContent = `الفرشاة: ${mapNames[tileBrush] || tileBrush}`;
+        // --- نافذة تشغيل اللعبة المستقلة ---
+        function startGamePreview() {
+            const slide = getCurrentSlide();
+            gameSnapshotBeforeRun = JSON.stringify({
+                score: project.score,
+                objects: slide.objects.map((o) => ({ ...o, spriteImg: undefined, _tileImg: undefined })),
+                tilemap: slide.tilemap,
+                tilemapObjects: slide.tilemapObjects || {}
+            });
+            document.getElementById('game-runner-modal')?.classList.remove('hidden');
+            engineRunning = true;
+            runSlideScript();
+            const canvas = document.getElementById('game-runner-canvas');
+            const ctx = canvas?.getContext('2d');
+            function loop() {
+                if (!engineRunning || !ctx || !canvas) return;
+                stepPhysics();
+                drawSlideOnCanvas(ctx, canvas, getCurrentSlide(), false);
+                engineRaf = requestAnimationFrame(loop);
             }
-            if (coordLabel && r !== null && c !== null) {
-                coordLabel.textContent = `المؤشر: (${c}, ${r})`;
-            }
+            cancelAnimationFrame(engineRaf);
+            loop();
         }
 
+        function restartStandaloneGame() {
+            if (!gameSnapshotBeforeRun) return;
+            const snap = JSON.parse(gameSnapshotBeforeRun);
+            const slide = getCurrentSlide();
+            project.score = snap.score || 0;
+            slide.tilemap = snap.tilemap;
+            slide.tilemapObjects = snap.tilemapObjects || {};
+            slide.objects = snap.objects.map((o) => {
+                if (o.spriteDataUrl) {
+                    const im = new Image();
+                    im.src = o.spriteDataUrl;
+                    o.spriteImg = im;
+                }
+                return o;
+            });
+            updateScore();
+            runSlideScript();
+            showToast('تمت إعادة تشغيل اللعبة');
+        }
+
+        function stopGamePreview() {
+            engineRunning = false;
+            cancelAnimationFrame(engineRaf);
+            if (gameSnapshotBeforeRun) {
+                const snap = JSON.parse(gameSnapshotBeforeRun);
+                const slide = getCurrentSlide();
+                project.score = snap.score || 0;
+                slide.tilemap = snap.tilemap;
+                slide.tilemapObjects = snap.tilemapObjects || {};
+                slide.objects = snap.objects.map((o) => {
+                    if (o.spriteDataUrl) {
+                        const im = new Image();
+                        im.src = o.spriteDataUrl;
+                        o.spriteImg = im;
+                    }
+                    return o;
+                });
+                gameSnapshotBeforeRun = null;
+            }
+            document.getElementById('game-runner-modal')?.classList.add('hidden');
+            updateScore();
+            refreshUI();
+        }
+
+        // --- محرر الخرائط (Tilemap Modal Functions) ---
+        function openTilemapModal() {
+            document.getElementById('tilemap-modal')?.classList.remove('hidden');
+            const sel = document.getElementById('tilemap-stage-object-select');
+            if (sel) {
+                const objs = getCurrentSlide().objects || [];
+                sel.innerHTML = `<option value="">-- اختر كائناً من المسرح --</option>` +
+                    objs.map((o) => `<option value="${o.id}">${o.name}</option>`).join('');
+            }
+            renderTilemapGrid();
+        }
+        function closeTilemapModal() {
+            document.getElementById('tilemap-modal')?.classList.add('hidden');
+        }
+        function setTileBrush(val) {
+            tileBrush = val;
+            updateTilemapStatusBar(0, 0);
+        }
         function setPico8TileColor(hex) {
-            currentPico8TileColor = hex || '#29adff';
-            const picker = document.getElementById('pico8-tile-color-picker');
-            if (picker) picker.value = currentPico8TileColor;
+            currentPico8TileColor = hex;
             tileBrush = 'pico8_color';
-            updateTilemapStatusBar();
+            updateTilemapStatusBar(0, 0);
         }
-
         function pickPico8Swatch(hex) {
+            const picker = document.getElementById('pico8-tile-color-picker');
+            if (picker) picker.value = hex;
             setPico8TileColor(hex);
-            showToast(`تم اختيار لون PICO-8: ${hex}`);
         }
-
         function toggleTilemapGridLines() {
             showTilemapGridLines = !showTilemapGridLines;
             renderTilemapGrid();
         }
-
-        function refreshTilemapStageObjectSelect() {
-            const sel = document.getElementById('tilemap-stage-object-select');
-            if (!sel) return;
-            const slide = getCurrentSlide();
-            const objs = Array.isArray(slide?.objects) ? slide.objects : [];
-            if (!tilemapSelectedStageObjId && objs.length) {
-                tilemapSelectedStageObjId = selectedObjectId || objs[0].id;
-            }
-            sel.innerHTML = '<option value="">-- اختر كائناً من المسرح --</option>';
-            for (const o of objs) {
-                const opt = document.createElement('option');
-                opt.value = o.id;
-                opt.textContent = `${o.name} (${o.type})`;
-                if (o.id === tilemapSelectedStageObjId) opt.selected = true;
-                sel.appendChild(opt);
-            }
-        }
-
-        function openTilemapModal() {
-            document.getElementById('tilemap-modal')?.classList.remove('hidden');
-            refreshTilemapStageObjectSelect();
-            updateTilemapStatusBar();
-            renderTilemapGrid();
-        }
-        function closeTilemapModal() {
-            isTilemapPainting = false;
-            document.getElementById('tilemap-modal')?.classList.add('hidden');
-        }
-        function setTileBrush(v) {
-            tileBrush = v;
-            if (v === 'stage_obj') {
-                refreshTilemapStageObjectSelect();
-                const obj = getSelectedStageObjectForTilemap();
-                if (obj) {
-                    tilemapSelectedStageObjId = obj.id;
-                    showToast(`فرشاة التايل ماب الآن: كائن "${obj.name}"`);
-                } else {
-                    showToast('أضف كائناً إلى المسرح أولاً لاستخدامه كفرشاة');
-                }
-            }
-            updateTilemapStatusBar();
-        }
         function clearSlideTilemap() {
             const slide = getCurrentSlide();
-            slide.tilemap = Array.from({ length: TILE_ROWS }, () => Array(TILE_COLS).fill(0));
+            slide.tilemap = createDefaultTilemap();
             slide.tilemapObjects = {};
             renderTilemapGrid();
             renderStage();
+            showToast('تم مسح خريطة المربعات');
         }
+        function updateTilemapStatusBar(r, c) {
+            const bLbl = document.getElementById('tilemap-active-brush-label');
+            const cLbl = document.getElementById('tilemap-coord-label');
+            if (bLbl) bLbl.textContent = `الفرشاة: ${tileBrush}`;
+            if (cLbl) cLbl.textContent = `المؤشر: (${c}, ${r})`;
+        }
+
         function renderTilemapGrid() {
             const grid = document.getElementById('tilemap-editor-grid');
             if (!grid) return;
-            refreshTilemapStageObjectSelect();
             const slide = getCurrentSlide();
             const map = slide.tilemap;
             const tilemapObjs = ensureSlideTilemapObjects(slide);
@@ -2965,6 +2917,7 @@
         let audioCtx = null;
         let musicLoopTimer = null;
         function playTone(freq, dur = 0.14, type = 'square') {
+            if (!engineSettings.sfxEnabled) return;
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -3062,13 +3015,302 @@
         }
 
         function openEngineSettingsModal() {
+            const langEl = document.getElementById('setting-ui-lang');
+            const themeEl = document.getElementById('setting-theme-style');
+            const gridEl = document.getElementById('setting-show-stage-grid');
+            const snapEl = document.getElementById('setting-snap-grid');
+            const stepEl = document.getElementById('setting-grid-step');
+            const coordsEl = document.getElementById('setting-show-coords');
+            const gravEl = document.getElementById('setting-default-gravity');
+            const spdEl = document.getElementById('setting-default-speed');
+            const sfxEl = document.getElementById('setting-sfx-enabled');
+            const autoEl = document.getElementById('setting-autosave');
+
+            if (langEl) langEl.value = engineSettings.uiLang;
+            if (themeEl) themeEl.value = engineSettings.themeStyle;
+            if (gridEl) gridEl.checked = engineSettings.showStageGrid;
+            if (snapEl) snapEl.checked = engineSettings.snapToGrid;
+            if (stepEl) stepEl.value = engineSettings.gridStep;
+            if (coordsEl) coordsEl.checked = engineSettings.showCoords;
+            if (gravEl) gravEl.value = engineSettings.defaultGravity;
+            if (spdEl) spdEl.value = engineSettings.defaultSpeed;
+            if (sfxEl) sfxEl.checked = engineSettings.sfxEnabled;
+            if (autoEl) autoEl.checked = engineSettings.autoSave;
+
             document.getElementById('settings-modal')?.classList.remove('hidden');
         }
         function closeSettingsModal() {
             document.getElementById('settings-modal')?.classList.add('hidden');
         }
+        function applyEngineSettings() {
+            const langEl = document.getElementById('setting-ui-lang');
+            const themeEl = document.getElementById('setting-theme-style');
+            const gridEl = document.getElementById('setting-show-stage-grid');
+            const snapEl = document.getElementById('setting-snap-grid');
+            const stepEl = document.getElementById('setting-grid-step');
+            const coordsEl = document.getElementById('setting-show-coords');
+            const gravEl = document.getElementById('setting-default-gravity');
+            const spdEl = document.getElementById('setting-default-speed');
+            const sfxEl = document.getElementById('setting-sfx-enabled');
+            const autoEl = document.getElementById('setting-autosave');
+
+            if (langEl) engineSettings.uiLang = langEl.value;
+            if (themeEl) engineSettings.themeStyle = themeEl.value;
+            if (gridEl) engineSettings.showStageGrid = gridEl.checked;
+            if (snapEl) engineSettings.snapToGrid = snapEl.checked;
+            if (stepEl) engineSettings.gridStep = Math.max(4, Math.min(64, Number(stepEl.value) || 16));
+            if (coordsEl) engineSettings.showCoords = coordsEl.checked;
+            if (gravEl) engineSettings.defaultGravity = Math.max(0, Number(gravEl.value) || 0.55);
+            if (spdEl) engineSettings.defaultSpeed = Math.max(1, Number(spdEl.value) || 4.5);
+            if (sfxEl) engineSettings.sfxEnabled = sfxEl.checked;
+            if (autoEl) engineSettings.autoSave = autoEl.checked;
+
+            // تطبيق اللغة والاتجاه
+            const isRtl = engineSettings.uiLang === 'ar';
+            document.documentElement.lang = engineSettings.uiLang;
+            document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+            const brandLabels = {
+                ar: 'ستار دريم انجن',
+                en: 'StarDream Engine',
+                fr: 'Moteur StarDream',
+                es: 'Motor StarDream'
+            };
+            const settingsBtnLabels = {
+                ar: 'إعدادات المحرك',
+                en: 'Engine Settings',
+                fr: 'Paramètres',
+                es: 'Ajustes'
+            };
+            const brandEl = document.getElementById('engine-brand-name');
+            const setBtnLbl = document.getElementById('btn-settings-label');
+            if (brandEl) brandEl.textContent = brandLabels[engineSettings.uiLang] || brandLabels.ar;
+            if (setBtnLbl) setBtnLbl.textContent = settingsBtnLabels[engineSettings.uiLang] || settingsBtnLabels.ar;
+
+            // تطبيق مظهر شريط العنوان
+            const titleBars = document.querySelectorAll('.title-bar');
+            titleBars.forEach((tb) => {
+                if (engineSettings.themeStyle === 'dark') {
+                    tb.style.background = 'linear-gradient(180deg, #334155 0%, #1e293b 50%, #0f172a 100%)';
+                } else if (engineSettings.themeStyle === 'emerald') {
+                    tb.style.background = 'linear-gradient(180deg, #10b981 0%, #047857 50%, #065f46 100%)';
+                } else {
+                    tb.style.background = '';
+                }
+            });
+
+            // إظهار أو إخفاء شارة الإحداثيات
+            const coordsBadge = document.getElementById('stage-coords-badge');
+            if (coordsBadge) coordsBadge.classList.toggle('hidden', !engineSettings.showCoords);
+
+            // تحديث فيزياء اللاعبين الحاليين في الشريحة
+            const slide = getCurrentSlide();
+            if (slide && Array.isArray(slide.objects)) {
+                slide.objects.forEach((o) => {
+                    if (o.type === 'player') {
+                        o.gravity = engineSettings.defaultGravity;
+                        o.speed = engineSettings.defaultSpeed;
+                    }
+                });
+            }
+
+            try {
+                localStorage.setItem('stardream_engine_settings_v1', JSON.stringify(engineSettings));
+            } catch (_) {}
+
+            renderStage();
+        }
+        function resetEngineSettings() {
+            Object.assign(engineSettings, {
+                uiLang: 'ar',
+                themeStyle: 'aero2010',
+                showStageGrid: false,
+                snapToGrid: false,
+                gridStep: 16,
+                showCoords: true,
+                defaultGravity: 0.55,
+                defaultSpeed: 4.5,
+                sfxEnabled: true,
+                autoSave: true
+            });
+            openEngineSettingsModal();
+            applyEngineSettings();
+            showToast('تمت استعادة الإعدادات الافتراضية');
+        }
+        function loadSavedEngineSettings() {
+            try {
+                const raw = localStorage.getItem('stardream_engine_settings_v1');
+                if (raw) {
+                    Object.assign(engineSettings, JSON.parse(raw));
+                }
+            } catch (_) {}
+            applyEngineSettings();
+        }
+        function closeSettingsModal() {
+            document.getElementById('settings-modal')?.classList.add('hidden');
+        }
+
+        const PROJECTS_STORAGE_KEY = 'stardream_saved_projects_v1';
+
+        function serializeCurrentProject() {
+            return {
+                id: project.id || `proj-${Date.now()}`,
+                name: project.name || 'مشروع بدون اسم',
+                score: project.score || 0,
+                currentSlideIndex: project.currentSlideIndex || 0,
+                updatedAt: new Date().toLocaleString('ar-EG'),
+                slides: (project.slides || []).map((s) => ({
+                    ...s,
+                    objects: (s.objects || []).map((o) => {
+                        const copy = { ...o };
+                        delete copy.spriteImg;
+                        delete copy._tileImg;
+                        return copy;
+                    })
+                }))
+            };
+        }
+
+        function getSavedProjectsLibrary() {
+            try {
+                const raw = localStorage.getItem(PROJECTS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function setSavedProjectsLibrary(list) {
+            try {
+                localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(list));
+            } catch (_) {}
+        }
+
+        function saveCurrentProjectToLibrary() {
+            if (!project.id) project.id = `proj-${Date.now()}`;
+            const serialized = serializeCurrentProject();
+            const list = getSavedProjectsLibrary();
+            const existingIdx = list.findIndex((p) => p.id === serialized.id);
+            if (existingIdx >= 0) {
+                list[existingIdx] = serialized;
+            } else {
+                list.unshift(serialized);
+            }
+            setSavedProjectsLibrary(list);
+            renderProjectsManagerList();
+            showToast(`تم حفظ "${serialized.name}" في مشاريع المحرك`);
+        }
+
+        function loadProjectFromLibrary(projId) {
+            const list = getSavedProjectsLibrary();
+            const found = list.find((p) => p.id === projId);
+            if (!found) return;
+            project.id = found.id;
+            project.name = found.name || 'مشروع محفوظ';
+            project.score = found.score || 0;
+            project.currentSlideIndex = Math.min(found.currentSlideIndex || 0, Math.max(0, (found.slides?.length || 1) - 1));
+            project.slides = (found.slides || []).map((s) => {
+                const slideCopy = {
+                    ...s,
+                    tilemap: s.tilemap || createDefaultTilemap(),
+                    tilemapObjects: s.tilemapObjects || {},
+                    objects: (s.objects || []).map((o) => {
+                        const objCopy = { ...o };
+                        if (objCopy.spriteDataUrl) {
+                            const im = new Image();
+                            im.onload = () => renderStage();
+                            im.src = objCopy.spriteDataUrl;
+                            objCopy.spriteImg = im;
+                        }
+                        return objCopy;
+                    })
+                };
+                return slideCopy;
+            });
+            const nameInput = document.getElementById('project-name-input');
+            if (nameInput) nameInput.value = project.name;
+            selectedObjectId = getCurrentSlide()?.objects?.[0]?.id || null;
+            updateScore();
+            loadDrawingLayerForCurrentSlide(() => refreshUI());
+            closeProjectsManager();
+            showToast(`تم فتح المشروع "${project.name}"`);
+        }
+
+        function deleteProjectFromLibrary(projId) {
+            const list = getSavedProjectsLibrary().filter((p) => p.id !== projId);
+            setSavedProjectsLibrary(list);
+            renderProjectsManagerList();
+            showToast('تم حذف المشروع من المحرك');
+        }
+
+        function createNewBlankProject() {
+            project.id = `proj-${Date.now()}`;
+            project.name = 'مشروع جديد';
+            project.score = 0;
+            project.currentSlideIndex = 0;
+            project.slides = [
+                {
+                    name: 'الشريحة 1',
+                    bgColor: '#ffffff',
+                    htmlOverlay: '',
+                    drawingDataUrl: null,
+                    tilemap: createDefaultTilemap(),
+                    tilemapObjects: {},
+                    codeLanguage: 'javascript',
+                    script: '// اكتب كود اللعبة هنا\n// مثال: player.x += 20;',
+                    objects: []
+                }
+            ];
+            selectedObjectId = null;
+            const nameInput = document.getElementById('project-name-input');
+            if (nameInput) nameInput.value = project.name;
+            updateScore();
+            loadDrawingLayerForCurrentSlide(() => refreshUI());
+            renderProjectsManagerList();
+            showToast('تم إنشاء مشروع جديد فارغ');
+        }
+
+        function renderProjectsManagerList() {
+            const nameEl = document.getElementById('pm-current-project-name');
+            const statsEl = document.getElementById('pm-current-project-stats');
+            const listEl = document.getElementById('saved-projects-list');
+            if (nameEl) nameEl.textContent = project.name || 'مشروع فارغ';
+            const totalObjs = (project.slides || []).reduce((acc, s) => acc + (s.objects?.length || 0), 0);
+            if (statsEl) statsEl.textContent = `${project.slides.length} شرائح • ${totalObjs} كائنات`;
+            if (!listEl) return;
+
+            const list = getSavedProjectsLibrary();
+            if (!list.length) {
+                listEl.innerHTML = `<div class="text-slate-500 text-center py-4 bg-slate-50 rounded border border-dashed border-slate-300">لا توجد مشاريع محفوظة بعد. اضغط على "حفظ في المحرك" لحفظ مشروعك الحالي.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            list.forEach((p) => {
+                const slidesCount = p.slides?.length || 0;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-slate-50 hover:bg-blue-50 border border-slate-300 rounded p-2';
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-900 truncate">${p.name || 'مشروع بدون اسم'}</div>
+                        <div class="text-[10px] text-slate-600">${slidesCount} شرائح • آخر تحديث: ${p.updatedAt || 'الآن'}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="loadProjectFromLibrary('${p.id}')" class="bg-blue-700 hover:bg-blue-600 text-white px-2.5 py-1 rounded font-bold cursor-pointer">فتح</button>
+                        <button type="button" onclick="deleteProjectFromLibrary('${p.id}')" class="bg-rose-600 hover:bg-rose-500 text-white px-2 py-1 rounded font-bold cursor-pointer" title="حذف المشروع"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
         function openProjectsManager() {
-            showToast(`المشروع الحالي: ${project.name} (${project.slides.length} شرائح)`);
+            renderProjectsManagerList();
+            document.getElementById('projects-manager-modal')?.classList.remove('hidden');
+        }
+
+        function closeProjectsManager() {
+            document.getElementById('projects-manager-modal')?.classList.add('hidden');
         }
 
         let flashRaf = null;
@@ -3149,6 +3391,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            loadSavedEngineSettings();
             bindEditorCanvasEvents();
             refreshUI();
         });
