@@ -1100,6 +1100,47 @@
         </div>
     </div>
 
+    <!-- نافذة تشغيل اللعبة المستقلة التي يصنعها المحرك -->
+    <div id="game-runner-modal" class="modal-backdrop hidden">
+        <div class="modal-window w-[690px] !bg-slate-900 !text-white !border-sky-500">
+            <div class="title-bar">
+                <div class="flex items-center gap-2 font-bold">
+                    <i class="fas fa-gamepad text-amber-300"></i>
+                    <span id="game-runner-title">نافذة تشغيل اللعبة - StarDream Runtime</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span id="game-runner-score" class="bg-slate-950 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded text-xs font-bold">النقاط: 0</span>
+                    <button type="button" onclick="restartGameRunner()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-0.5 rounded text-xs font-bold cursor-pointer">
+                        <i class="fas fa-redo ml-1"></i>إعادة
+                    </button>
+                    <button type="button" onclick="closeGameRunnerModal()" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-0.5 rounded text-xs font-bold cursor-pointer">
+                        <i class="fas fa-times ml-1"></i>إغلاق
+                    </button>
+                </div>
+            </div>
+            <div class="p-3 space-y-2 bg-slate-950 flex flex-col items-center">
+                <div class="relative w-full max-w-[640px] border-2 border-slate-700 rounded overflow-hidden bg-white shadow-xl">
+                    <canvas id="game-runner-canvas" width="640" height="360" class="block w-full h-auto"></canvas>
+                    <div id="game-runner-html-overlay" class="stage-html-overlay"></div>
+                </div>
+                <div class="w-full max-w-[640px] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
+                    <div>التحكم: <span class="text-amber-300 font-bold">الأسهم أو A / D</span> للحركة، و <span class="text-amber-300 font-bold">Space / W</span> للقفز</div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button"
+                                onpointerdown="keys['ArrowRight']=true" onpointerup="keys['ArrowRight']=false" onpointerleave="keys['ArrowRight']=false"
+                                class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded font-bold cursor-pointer">يمين</button>
+                        <button type="button"
+                                onpointerdown="keys['ArrowLeft']=true" onpointerup="keys['ArrowLeft']=false" onpointerleave="keys['ArrowLeft']=false"
+                                class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded font-bold cursor-pointer">يسار</button>
+                        <button type="button"
+                                onpointerdown="keys['Space']=true" onpointerup="keys['Space']=false" onpointerleave="keys['Space']=false"
+                                class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-1.5 rounded font-bold cursor-pointer">قفز</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- نافذة Adobe Flash Player -->
     <div id="flash-player-modal" class="modal-backdrop hidden">
         <div class="modal-window w-[680px] !bg-neutral-900 !text-neutral-100 !border-neutral-700">
@@ -2426,28 +2467,114 @@
         function updateScore() {
             const el = document.getElementById('stage-score-badge');
             if (el) el.textContent = `النقاط: ${project.score}`;
+            const runnerScore = document.getElementById('game-runner-score');
+            if (runnerScore) runnerScore.textContent = `النقاط: ${project.score}`;
+        }
+
+        let runtimeBackupSnapshot = null;
+
+        function createRuntimeSnapshot() {
+            const slide = getCurrentSlide();
+            return {
+                score: project.score,
+                bgColor: slide.bgColor,
+                htmlOverlay: slide.htmlOverlay,
+                tilemap: slide.tilemap.map((row) => [...row]),
+                tilemapObjects: JSON.parse(JSON.stringify(slide.tilemapObjects || {})),
+                objects: slide.objects.map((o) => ({
+                    ...o,
+                    spriteImg: undefined,
+                    _tileImg: undefined
+                }))
+            };
+        }
+
+        function restoreRuntimeSnapshot(snap) {
+            if (!snap) return;
+            const slide = getCurrentSlide();
+            project.score = snap.score;
+            slide.bgColor = snap.bgColor;
+            slide.htmlOverlay = snap.htmlOverlay;
+            slide.tilemap = snap.tilemap.map((row) => [...row]);
+            slide.tilemapObjects = JSON.parse(JSON.stringify(snap.tilemapObjects || {}));
+            slide.objects = snap.objects.map((o) => {
+                const restored = { ...o };
+                if (restored.spriteDataUrl) {
+                    const im = new Image();
+                    im.src = restored.spriteDataUrl;
+                    restored.spriteImg = im;
+                }
+                return restored;
+            });
+            updateScore();
+            const runnerOverlay = document.getElementById('game-runner-html-overlay');
+            if (runnerOverlay) runnerOverlay.innerHTML = slide.htmlOverlay || '';
         }
 
         function startGamePreview() {
-            engineRunning = !engineRunning;
-            const btn = document.getElementById('btn-top-play');
             if (engineRunning) {
-                setActiveTool('select');
-                if (btn) btn.innerHTML = '<i class="fas fa-pause"></i><span>إيقاف اللعبة</span>';
-                function loop() {
-                    if (!engineRunning) return;
-                    stepPhysics();
-                    renderStage();
-                    engineRaf = requestAnimationFrame(loop);
-                }
-                loop();
-                showToast('تم تشغيل اللعبة');
-            } else {
-                if (btn) btn.innerHTML = '<i class="fas fa-play"></i><span>تشغيل اللعبة</span>';
-                cancelAnimationFrame(engineRaf);
-                renderStage();
-                showToast('تم إيقاف اللعبة');
+                closeGameRunnerModal();
+                return;
             }
+            setActiveTool('select');
+            runtimeBackupSnapshot = createRuntimeSnapshot();
+            engineRunning = true;
+
+            const btn = document.getElementById('btn-top-play');
+            if (btn) btn.innerHTML = '<i class="fas fa-stop"></i><span>إيقاف اللعبة</span>';
+
+            const modal = document.getElementById('game-runner-modal');
+            const titleEl = document.getElementById('game-runner-title');
+            const runnerCanvas = document.getElementById('game-runner-canvas');
+            const runnerOverlay = document.getElementById('game-runner-html-overlay');
+            const slide = getCurrentSlide();
+
+            if (titleEl) titleEl.textContent = `${project.name} — ${slide.name}`;
+            if (runnerOverlay) runnerOverlay.innerHTML = slide.htmlOverlay || '';
+            updateScore();
+            if (modal) modal.classList.remove('hidden');
+
+            // تشغيل سكربت الشريحة عند بدء اللعبة المستقلة
+            if (slide.script && slide.script.trim()) {
+                runSlideScript();
+            }
+
+            const runnerCtx = runnerCanvas ? runnerCanvas.getContext('2d') : null;
+            function loop() {
+                if (!engineRunning) return;
+                stepPhysics();
+                if (runnerCtx && runnerCanvas) {
+                    drawSlideOnCanvas(runnerCtx, runnerCanvas, getCurrentSlide(), false);
+                }
+                engineRaf = requestAnimationFrame(loop);
+            }
+            loop();
+            showToast('تم فتح نافذة تشغيل اللعبة المستقلة');
+        }
+
+        function restartGameRunner() {
+            if (!runtimeBackupSnapshot) return;
+            restoreRuntimeSnapshot(runtimeBackupSnapshot);
+            const slide = getCurrentSlide();
+            if (slide.script && slide.script.trim()) {
+                runSlideScript();
+            }
+            showToast('تمت إعادة تشغيل اللعبة');
+        }
+
+        function closeGameRunnerModal() {
+            engineRunning = false;
+            cancelAnimationFrame(engineRaf);
+            const modal = document.getElementById('game-runner-modal');
+            if (modal) modal.classList.add('hidden');
+            const btn = document.getElementById('btn-top-play');
+            if (btn) btn.innerHTML = '<i class="fas fa-play"></i><span>تشغيل اللعبة</span>';
+            if (runtimeBackupSnapshot) {
+                restoreRuntimeSnapshot(runtimeBackupSnapshot);
+                runtimeBackupSnapshot = null;
+            }
+            refreshUI();
+            showToast('تم إغلاق نافذة اللعبة والعودة للمحرر');
         }
 
         // --- واجهة الشرائح والخصائص والخط الزمني ---
